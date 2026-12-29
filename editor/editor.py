@@ -260,7 +260,7 @@ def build(name,p):
             th['Backdrop']={'kind':'backdrop','picture':b+'.png','scroll_share':[1,1],'repeats':False}
         for n,t in enumerate(r['things']):
             ty=t['type']; x,y=t['x'],t['y']; q=partner(p,t) if ty in('door','lift') else None
-            if ty=='start': th['Start']={'kind':'entry_point','at':[x+8,y+16-22],'places_view':True,'view_at':[min(max(0,x+8-128),W_*16-256),min(y//256*256+(32 if y%256+16>208 else 0),H_*16-224)]}      # her feet have to be in view
+            if ty=='start': th['Start']={'kind':'entry_point','at':[x+8,y+16-24],'places_view':True,'view_at':[min(max(0,x+8-128),W_*16-256),min(max(0,y+16-24-112),H_*16-224)]}      # her middle 24 above the floor as at a save station; the view 112 above her, where the camera rests: nothing moves as she loads in
             elif ty=='door' and q:
                 L=t['side']=='left'; X=x//16*16; Y=y//16*16
                 if (t.get('look') or look.DOOR).startswith('super_metroid') and not look.upright(t) and not t.get('clear'): th['Doorway'+t['id']]={'definition':'objects/doorway_right.json' if L else 'objects/doorway_left.json','at':[X+32 if L else X-16,Y],'doorway_of':'Way'+t['id']}
