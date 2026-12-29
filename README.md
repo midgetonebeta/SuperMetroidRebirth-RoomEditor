@@ -368,7 +368,7 @@ py -3.12 menus_restore.py three_games projects\older\three_games_1229_0320.json
 
 <img src="art/backgrounds/broken_tank_room.png" width="400" alt="Broken tank room"> <img src="art/backgrounds/lab_console_room.png" width="400" alt="Lab console room">
 
-**Title logo and game over screens** (`art\ui\`): `title_logo.png`, `game_over_screen.png` and the all-red `game_over_screen_red.png`, and `metroid_logo.png`, which `samus_glow.py` puts on the Status screen. The logo reads "SUPER METROID RAMPAGE", while the project is called Rebirth.
+**Title logo and game over screens** (`art\ui\`): `title_logo.png`, `game_over_screen.png` and the all-red `game_over_screen_red.png`, of which `red_glow.py` uses the all-red one and the logo: five reds run through GAME OVER, PRESS START and the red parts of the title logo, in front of the two rooms of `art\backgrounds` with moving lights (run by `Samus Glow.bat` too; not seen in the game yet), and `metroid_logo.png`, which `samus_glow.py` puts on the Status screen. The logo reads "SUPER METROID RAMPAGE", while the project is called Rebirth.
 
 <img src="art/ui/title_logo.png" width="400" alt="Title logo"> <img src="art/ui/game_over_screen_red.png" width="400" alt="Game over screen, all red">
 

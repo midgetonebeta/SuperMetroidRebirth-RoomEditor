@@ -3,8 +3,9 @@ A project keeps it in p['menus'] = {'parts':{id:{asset,crop,x,y,scale,keep,clear
 dark = own picture this many percent darker (0 to 90); frames and reserve are for the page ('base') only: the game's list frames go back on top of it,
 the black box of the reserve tank (drawn when there is none) gets see-through black"""
 import json,os,base64,io,copy
+import numpy as np
 from functools import lru_cache
-from PIL import Image,ImageDraw,ImageFont
+from PIL import ImageChops,Image,ImageDraw,ImageFont
 import look
 A='R:/GameDev/SuperMetroidRebirth/game/assets/'
 REB='R:/GameDev/SuperMetroidRebirth/source/Game/game/menus/rebirth.png'
@@ -146,6 +147,46 @@ def arrows(m):
         for way in o:
             r=a['arrows'][way]; i=game(r['pictures'][s]); i=i.transpose(Image.ROTATE_180) if way=='down' else i; T=b['y']+w['y']; p=Image.new('RGBA',(256,r['y']+i.height-T)); p.paste(t,(w['x'],0)); p.alpha_composite(i,(r['x'],r['y']-T)); o[way].append(p.transpose(Image.ROTATE_180) if way=='down' else p)
     return o
+REDS=look.PUL+'custom/menus/red_glow/'; FAR=4000; KEEP=.5; LIGHT=1.55; FLOOR=2.2
+def red(m):
+    """what red_glow.py made (the red letters of the title logo and of Game Over), used together with the moving Status screen. The title's only while its logo and its baby are not changed in the Menus tab"""
+    if not os.path.exists(REDS+'glow.json') or not glow(m): return {}
+    g=json.load(open(REDS+'glow.json')); return {k:v for k,v in g.items() if k!='title' or not any(m['parts'].get(i) for i in('logo','baby','floor'))}
+def redfiles(m):
+    """({picture name: picture}, title.json, game_over.json, words) for the two screens.
+    Title: the logo cannot move by itself, but the baby Metroid does, and it is drawn under the logo. So the red parts of the logo are half see-through, and the baby's pictures carry the moving reds under them.
+    The moving part begins after the baby's first cry, because until the title rests the game starts the baby again at every cry (TitleMode.StepBaby).
+    The word REBIRTH, which the game draws 59 under the top of the logo, goes far above the screen with it: the logo's picture is FAR taller and stands FAR higher.
+    Game Over: the egg's pictures carry the words. CONTINUE and QUIT are written by the game itself (ModernGameOverMode)."""
+    g=red(m); F={}; T={}; G={}; L={}
+    if not g: return F,T,G,L
+    n,h=g['frames'],g['hold']; im=lambda f:Image.open(REDS+f).convert('RGBA')
+    if 'over' in g:          # whole pictures of the window; the baby itself becomes see-through but keeps its cries, and its place moves the rows CONTINUE and QUIT
+        d=data('menus/game_over.json'); y=g['over']['baby']; x=d['places']['baby']['x']; F['menus/game_over/room_editor_none.png']=Image.new('RGBA',(16,16)); L={k:' ' for k in('menus_game_over','game_over_game_over','game_over_find_the_metroid_larva')}
+        for k in range(n): F[f'menus/game_over/room_editor_over_{k:02d}.png']=im(f'over_{k:02d}.png')
+        c=d['timelines']['baby']; G={'places':{'baby':{'x':x,'y':y}},'timelines':{'egg':{'steps':[{'picture':f'menus/game_over/room_editor_over_{k:02d}.png','updates':h} for k in range(n)],'loops_to':0,'offset':{'x':-OX-x,'y':-OY-y}},'baby':{**c,'steps':[{**s,'picture':'menus/game_over/room_editor_none.png'} for s in c['steps']]}}}
+    if 'title' in g:
+        d=data('menus/title.json'); q=g['title']; b=d['baby']; S=b['timeline']['steps']; logo=im('logo.png'); mask=Image.open(REDS+'logo_red.png').convert('L'); al=logo.getchannel('A')
+        s=logo.copy(); s.putalpha(ImageChops.multiply(al,mask.point(lambda v:round(255-v*(1-KEEP))))); t=Image.new('RGBA',(logo.width,FAR+q['y']+logo.height)); t.paste(s,(0,FAR+q['y'])); F['menus/title/room_editor_logo.png']=t; T['opening']={'logo':{'x':q['x'],'y':-FAR,'picture':'menus/title/room_editor_logo.png'}}
+        # The floor is lit by the game's own lights, which leave most of it nearly black (TitleEntranceLight), so it gets a brighter copy, for the opening. The title at rest shows the room on the baby's pictures, which those lights do not reach.
+        e=data('menus/title.json')['floor_corner']; f=game(d['floor']).copy(); f.paste(im('room.png').point(lambda v:min(255,round(v*FLOOR))),(-e['x']-OX,-e['y']-OY)); F['menus/title/room_editor_floor.png']=f; T['floor']='menus/title/room_editor_floor.png'; T['screens']=[]
+        over=Image.new('RGBA',(W,H)); over.paste(s,(q['x']+OX,q['y']+OY)); oa=np.asarray(over).astype(float); a=oa[...,3:]/255
+        for k in range(n): v=np.asarray(im(f'title_{k:02d}.png').convert('RGB')).astype(float); F[f'menus/title/room_editor_title_{k:02d}.png']=Image.fromarray(((v-oa[...,:3]*a)/np.maximum(1-a,.05)/LIGHT).clip(0,255).round().astype('uint8')).convert('RGBA')          # what must lie under the half see-through logo to give the wanted picture. LIGHT: at rest the game shows the baby about this much brighter (TitleMode.ShowLit)
+        cry=next(i for i,c in enumerate(S) if c.get('cues')); new=[]; u=0
+        for i in[*range(cry+1,len(S)),*range(cry+1)]:
+            c=S[i]
+            for j in range(c['updates']):
+                p=f'menus/title/room_editor_title_{u//h%n:02d}.png'; cue=c.get('cues') if j==0 else None
+                if new and new[-1]['picture']==p and not cue: new[-1]['updates']+=1
+                else: new.append({'picture':p,'updates':1,'offset':{'x':-OX-b['x'],'y':-OY-b['y']},**({'cues':cue} if cue else {})})
+                u+=1
+        while u%(n*h):
+            p=f'menus/title/room_editor_title_{u//h%n:02d}.png'
+            if new[-1]['picture']==p: new[-1]['updates']+=1
+            else: new.append({'picture':p,'updates':1,'offset':{'x':-OX-b['x'],'y':-OY-b['y']}})
+            u+=1
+        T['baby']={'timeline':{**b['timeline'],'steps':[*(dict(c) for c in S[:cry+1]),*new],'loops_to':cry+1}}
+    return F,T,G,L
 def places(m):
     """pause.json as the mod changes it, whole; and only the changed values"""
     d=copy.deepcopy(data('pause/pause.json')); e=d['equipment']; no={i for i,c in m['parts'].items() if (c.get('nowords') or c.get('hide')) and i in WORDS}; ch={}
@@ -211,8 +252,10 @@ def draw(s,m,marks=None):
             if marks is not None and n in own: marks.setdefault(own[n],[]).append((T.get(w['words'],''),k))
         return [X,Y,i.width,i.height]
     if s=='title':
+        if red(m).get('title'): q=red(m)['title']; i=Image.open(REDS+'logo.png'); o.paste(Image.open(REDS+'title_00.png').convert('RGBA')); boxes['logo']=[[q['x']+OX,q['y']+OY,i.width,i.height]]; f,c=font('menus/lettering/small_0.json'); ImageDraw.Draw(o).text((128+OX,196+OY),'PRESS START',font=f,fill='#ffffff',anchor='ma'); return o,boxes,mv
         t=data('menus/title.json'); put({'picture':t['floor'],**t['floor_corner']}); b=t['baby']; put({'picture':b['timeline']['steps'][0]['picture'],'x':b['x'],'y':b['y']}); l=t['opening']['logo']; put(l)
-        i=Image.open(REB).convert('RGBA'); o.alpha_composite(i,(l['x']+20+OX,l['y']+59+OY)); f,c=font('menus/lettering/small_0.json'); ImageDraw.Draw(o).text((128+OX,196+OY),'PRESS START',font=f,fill='#ffffff',anchor='ma')      # the game's code draws these two over it
+        i=Image.open(REB).convert('RGBA'); o.alpha_composite(i,(l['x']+20+OX,l['y']+59+OY))
+        f,c=font('menus/lettering/small_0.json'); ImageDraw.Draw(o).text((128+OX,196+OY),'PRESS START',font=f,fill='#ffffff',anchor='ma')      # the game's code draws these two over it
         return o,boxes,mv
     d,_=places(m); e=d['equipment']; put(d['backdrops']['crateria']); [put(q) for q in d['frame']]
     for k,b in d['buttons'].items():
@@ -249,6 +292,11 @@ def build(p,O,w):
             if r in names(): os.makedirs(os.path.dirname(O+r),exist_ok=True); Image.open(U+r).convert('RGBA').save(O+r); n+=1
     ch=places(m)[1]
     if ch: w('pause/pause.json',ch)
+    F,T,G,L=redfiles(m)
+    for r,i in F.items(): os.makedirs(os.path.dirname(O+r),exist_ok=True); i.save(O+r); n+=1
+    if G: w('menus/game_over.json',G)
+    if L: w('languages/english.json',L)
     f=m['parts'].get('floor') or {}
-    if (f.get('asset') or f.get('hide')) and not f.get('keep'): w('menus/title.json',{'screens':[]})        # no glow where the lab's green screens were
+    if (f.get('asset') or f.get('hide')) and not f.get('keep'): T['screens']=[]        # no glow where the lab's green screens were
+    if T: w('menus/title.json',T)
     return n
