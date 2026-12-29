@@ -286,9 +286,8 @@ def build(name,p):
                 d={'definition':c['def'],'at':[x+8,y+8],**c['extra']}
                 if c['def'].startswith('items/'): d['remembered_as']=f'ed_{name}_{t["id"]}'.lower()
                 th['Thing'+t['id']]=d
-        w(key(i),{'area':'crateria','map_cell':[40+num%8,14],'map_cells':[],'versions':{'otherwise':{'layout_file':lay,'music':m[0],'music_set':m[-1],'screens':[2]*(W_//16*(H_//16)),**({'scroll_layout':f'ed_{name}_{i}'} if W_*H_//256<50 else {})}},'player_in_view':[96,160],'view_above_while_rising':160,'things':th})
-    # the camera shows the last 2 rows of a room only when the screens below it are open too (KeptScrollCells: 50 cells, the room's own first)
-    w('rooms/scroll_layouts.json',{'layouts':{f'ed_{name}_{i}':(['open']*(r['w']//16)+['closed']*50)[:50-r['w']*r['h']//256] for i,r in p['rooms'].items() if r['w']*r['h']//256<50}})
+        # screens: 0 closed, 1 shown down to its last row, 2 the view stops 2 rows above it (ScreenScroll in the engine)
+        w(key(i),{'area':'crateria','map_cell':[40+num%8,14],'map_cells':[],'versions':{'otherwise':{'layout_file':lay,'music':m[0],'music_set':m[-1],'screens':[1]*(W_//16*(H_//16))}},'player_in_view':[96,160],'view_above_while_rising':160,'things':th})
     if speeds:
         import importlib.util
         L=ROOT+'mods/zm-test/'
