@@ -262,7 +262,7 @@ def build(name,p):
             if ty=='start': th['Start']={'kind':'entry_point','at':[x+8,y+16-22],'places_view':True,'view_at':[min(max(0,x+8-128),W_*16-256),min(max(0,(y//256)*256),H_*16-256)]}
             elif ty=='door' and q:
                 L=t['side']=='left'; X=x//16*16; Y=y//16*16
-                if (t.get('look') or look.DOOR).startswith('super_metroid') and not look.upright(t): th['Doorway'+t['id']]={'definition':'objects/doorway_right.json' if L else 'objects/doorway_left.json','at':[X+32 if L else X-16,Y],'doorway_of':'Way'+t['id']}
+                if (t.get('look') or look.DOOR).startswith('super_metroid') and not look.upright(t) and not t.get('clear'): th['Doorway'+t['id']]={'definition':'objects/doorway_right.json' if L else 'objects/doorway_left.json','at':[X+32 if L else X-16,Y],'doorway_of':'Way'+t['id']}
                 d={'kind':'standard_door','at':[X,Y],'way_out':'Way'+t['id'],'leads_to_room':key(q[0]),'leads_to_exit':'Way'+q[1]['id'],'parts':{'Cap'+t['id']:{'kind':'door_cap'}}}; c=t.get('colour','blue')
                 if c=='open': del d['parts']; d['no_cap']=True
                 elif c in('red','green','yellow'): d['parts']['Cap'+t['id']].update(colour=c,remembered_as=f'ed_{name}_{t["id"]}'.lower())

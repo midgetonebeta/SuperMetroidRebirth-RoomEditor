@@ -15,12 +15,16 @@ def asset_file(a):
     return f
 @lru_cache(400)
 def asset(a): return Image.open(asset_file(a)).convert('RGBA')
+BLACK=8      # this dark or darker counts as black (0 to 255); the page has the same number
+CLEAR='0,100,100,100,100,0,1'
 def tint(im,t,wrap=''):
     """hue (degrees), saturation, brightness and maybe contrast, level (percent) and blur (pixels) as "h,s,b,c,l,f", the same sums the page's canvas filter does"""
     if not t or t=='0,100,100': return im
-    v=[float(n) for n in t.split(',')]; h,s,b,k,l,f=v+[0,100,100,100,100,0][len(v):]; h=np.radians(h); c,z=np.cos(h),np.sin(h); L=np.array([.213,.715,.072]); I=np.eye(3)
+    v=[float(n) for n in t.split(',')]; h,s,b,k,l,f,clear=v+[0,100,100,100,100,0,0][len(v):]; h=np.radians(h); c,z=np.cos(h),np.sin(h); L=np.array([.213,.715,.072]); I=np.eye(3)
     H=L+c*(I-L)+z*np.array([[-.213,-.715,.928],[.143,.140,-.283],[-.787,.715,.072]]); S=L+s/100*(I-L)
-    a=np.asarray(im.convert('RGBA')).astype(float); q=a[...,:3]/255
+    a=np.asarray(im.convert('RGBA')).astype(float)
+    if clear: a[a[...,:3].max(-1)<=BLACK]=0      # the 7th number: black is see-through, looked up before the colours change
+    q=a[...,:3]/255
     for m in (H,S,I*b/100): q=np.clip(q@m.T,0,1)
     q=np.round(np.clip((q-.5)*k/100+.5,0,1)*255)
     if l!=100: q=np.round(255*(q/255)**(100/max(10,l)))
@@ -30,6 +34,7 @@ def tint(im,t,wrap=''):
         for ax in (0,1):
             p=np.pad(a,[(m,m) if i==ax else (0,0) for i in range(3)],'wrap' if 'yx'[ax] in wrap else 'edge'); n=a.shape[ax]; a=sum(np.take(p,range(j,j+n),ax)*np.float32(w) for j,w in enumerate(g))
         a[...,:3]=np.where(a[...,3:]>0,a[...,:3]*255/np.maximum(a[...,3:],1e-6),0); a=np.round(np.clip(a,0,255))
+    if clear: a[a[...,3]==0]=0
     return Image.fromarray(a.astype('uint8'),'RGBA')
 @lru_cache(40)
 def toned(a,t,wrap=''):
@@ -74,9 +79,10 @@ def ground(r):
 DOOR='super_metroid/doors/blue'
 OPP={'left':'right','right':'left','top':'bottom','bottom':'top'}
 upright=lambda t:t.get('side') in('top','bottom')      # a door in a floor or a ceiling
+def door_art(t): return toned(t.get('look') or DOOR,CLEAR if t.get('clear') else None)      # clear: its black is see-through
 def door_pic(t):
     """a door as it stands: 32 x 64, the hatch towards the room"""
-    im=asset(t.get('look') or DOOR)
+    im=door_art(t)
     if upright(t):              # in a floor or a ceiling: 64 x 48, the tube one block longer
         im=im.rotate(-90,expand=True); o=Image.new('RGBA',(64,48)); o.paste(im,(0,0)); o.paste(im.crop((0,16,64,32)).transpose(Image.FLIP_TOP_BOTTOM),(0,32))
         return o if t['side']=='bottom' else o.transpose(Image.FLIP_TOP_BOTTOM)
@@ -92,7 +98,7 @@ def door_cells(t):
     return {(a,b) for a in ((x,x+1,x+2) if s=='left' else (x-2,x-1,x)) for b in range(y,y+4)}
 def pass_pic(t,hatches=True):
     """a passage inside a room, 64 x 64: a hatch at each end and the tube between; without the hatches it is what stands behind them"""
-    im=asset(t.get('look') or DOOR); o=Image.new('RGBA',(64,64))
+    im=door_art(t); o=Image.new('RGBA',(64,64))
     for c,q,x in ((t.get('colour','blue'),im,0),(t.get('colour2') or t.get('colour','blue'),im.transpose(Image.FLIP_LEFT_RIGHT),32)):
         if not hatches and c!='open': q=q.copy(); q.paste((0,0,0,0),(0,0,16,64) if x==0 else (16,0,32,64))
         o.paste(q,(x,0))
@@ -102,7 +108,7 @@ def tubes(r,ids):
     o=None
     for t in r['things']:
         if t['type']=='pass': o=o or Image.new('RGBA',(r['w']*16,r['h']*16)); o.alpha_composite(pass_pic(t,False),(t['x'],t['y'])); continue
-        if t['type']!='door' or t['id'] not in ids or (t.get('look') or DOOR).startswith('super_metroid') and not upright(t): continue
+        if t['type']!='door' or t['id'] not in ids or (t.get('look') or DOOR).startswith('super_metroid') and not upright(t) and not t.get('clear'): continue
         im=door_pic(t); o=o or Image.new('RGBA',(r['w']*16,r['h']*16))
         if t.get('colour')!='open': im=im.copy(); im.paste((0,0,0,0),{'left':(16,0,32,64),'right':(0,0,16,64),'top':(0,32,64,48),'bottom':(0,0,64,16)}[t['side']])
         o.alpha_composite(im,door_at(t))
@@ -130,17 +136,20 @@ def blocks(p,r):
 def draw(p,r):
     W,H=r['w'],r['h']; o=Image.new('RGBA',(W*16,H*16),(0,0,0,255)); L=behind(r)
     if L: o.alpha_composite(L)
-    o.alpha_composite(blocks(p,r))
+    B=blocks(p,r)
+    for t in r['things']:      # the mod clears the blocks a door stands on
+        if t.get('clear') and t['type'] in('door','pass'): X,Y=door_at(t) if t['type']=='door' else (t['x'],t['y']); B.paste((0,0,0,0),(X,Y,X+(64 if t['type']=='pass' or upright(t) else 32),Y+(48 if t['type']=='door' and upright(t) else 64)))
+    o.alpha_composite(B)
     L=layer(r,'wall')
     if L: o.alpha_composite(L)
     d=ImageDraw.Draw(o); C={'start':(80,255,120),'door':(80,160,255),'lift':(255,170,40),'launcher':(255,120,60),'thing':(255,80,200),'pass':(80,160,255)}
     for t in r['things']:
         x,y=t['x'],t['y']; b={'start':(x,y-24,x+16,y+16),'door':(*door_at(t),door_at(t)[0]+(64 if upright(t) else 32),door_at(t)[1]+(48 if upright(t) else 64)),'lift':(x,y,x+32,y+16),'launcher':(x-24,y-8,x+40,y+40),'pass':(x,y,x+64,y+64)}.get(t['type'],(x,y,x+16,y+16))
         if t['type']=='door':
-            try: im=door_pic(t); o.paste((0,0,0,255),b); o.alpha_composite(im,b[:2])
+            try: im=door_pic(t); t.get('clear') or o.paste((0,0,0,255),b); o.alpha_composite(im,b[:2])
             except (OSError,ValueError): pass
         if t['type']=='pass':
-            try: im=pass_pic(t); o.paste((0,0,0,255),(x,y,x+64,y+64)); o.alpha_composite(im,(x,y))
+            try: im=pass_pic(t); t.get('clear') or o.paste((0,0,0,255),(x,y,x+64,y+64)); o.alpha_composite(im,(x,y))
             except (OSError,ValueError): pass
         d.rectangle((b[0],b[1],b[2]-1,b[3]-1),outline=C[t['type']]); d.text((b[0]+2,b[1]+1),label(t)[:9],fill=C[t['type']])
     L=layer(r,'front')
