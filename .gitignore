@@ -1,0 +1,21 @@
+# Only our own work goes to GitHub: everything is left out unless listed here.
+# Never add ROMs, the game, its source, pulled art, built mods or pictures of rooms.
+/*
+!/.gitignore
+!/NOTES.md
+!/editor/
+!/zm/
+/editor/*
+!/editor/*.py
+!/editor/page.html
+!/editor/Room Editor.bat
+!/editor/catalog.json
+!/editor/older_code/
+!/editor/projects/
+/editor/older_code/*
+!/editor/older_code/*.py
+!/editor/older_code/*.html
+/editor/projects/*
+!/editor/projects/*.json
+/zm/*
+!/zm/*.py
