@@ -349,20 +349,26 @@ py -3.12 menus_restore.py three_games projects\older\three_games_1229_0320.json
 
 ## 17. The art folder
 
-`art\` holds pictures made for the game. None of them has been tried in the editor or the game yet.
+`art\` holds pictures made for the game. The pink backgrounds are taken out, so the logo, the game over screens and the sprites are see-through. None of them has been tried in the editor or the game yet.
 
 **Room backgrounds** (`art\backgrounds\`, 1344 x 756): `broken_tank_room.png` and `lab_console_room.png`.
 
 <img src="art/backgrounds/broken_tank_room.png" width="400" alt="Broken tank room"> <img src="art/backgrounds/lab_console_room.png" width="400" alt="Lab console room">
 
-The title logo, the game over screens and the Metroid, explosion and heart monitor sprites are not in this folder yet.
+**Title logo and game over screens** (`art\ui\`): `title_logo.png`, `game_over_screen.png` and the all-red `game_over_screen_red.png`. The logo reads "SUPER METROID RAMPAGE", while the project is called Rebirth.
 
-How the art can go into the editor today:
+<img src="art/ui/title_logo.png" width="400" alt="Title logo"> <img src="art/ui/game_over_screen_red.png" width="400" alt="Game over screen, all red">
+
+**Sprites** (`art\sprites\`): 4 frames each of a Metroid, an explosion and a heart monitor, and a looping preview GIF of each.
+
+<img src="art/sprites/metroid_preview.gif" alt="Metroid, moving"> <img src="art/sprites/explosion_preview.gif" alt="Explosion, moving"> <img src="art/sprites/monitor_preview.gif" alt="Heart monitor, moving">
+
+How they can go into the editor today:
 
 - **Backgrounds:** Background tab > Import my own picture. They are bigger than 1024 pixels, so it offers to make them one screen high.
-- **A title logo:** Menus tab > Title > Logo > Import my own picture.
-- **A game over screen:** the Menus tab has no game over screen yet.
-- **Sprites:** the Loose pieces tab only lists the art pulled from the games, so there is no place for your own sprites as pictures yet. Importing them in Templates cuts them into 16 x 16 blocks.
+- **Title logo:** Menus tab > Title > Logo > Import my own picture.
+- **Game over screen:** the Menus tab has no game over screen yet.
+- **Sprites:** the Loose pieces tab only lists the art pulled from the games, so there is no place for your own sprites as pictures yet. Importing them in Templates cuts them into 16 x 16 blocks. They are also much bigger than the game's own sprites.
 
 ## 18. What is tested and what is not
 
