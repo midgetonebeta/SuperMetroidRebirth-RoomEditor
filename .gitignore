@@ -12,6 +12,7 @@
 !/editor/catalog.json
 !/editor/older_code/
 !/editor/projects/
+!/editor/test_pictures/
 /editor/older_code/*
 !/editor/older_code/*.py
 !/editor/older_code/*.html
@@ -19,3 +20,5 @@
 !/editor/projects/*.json
 /zm/*
 !/zm/*.py
+/editor/test_pictures/*
+!/editor/test_pictures/standin_*.png
