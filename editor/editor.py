@@ -4,7 +4,7 @@ import unicodedata
 import base64,http.server,json,os,re,sys,glob,subprocess,threading,io,time,zipfile,shutil,webbrowser
 from urllib.parse import unquote,urlparse,parse_qs
 from PIL import Image
-import look
+import look,screens
 ROOT='R:/GameDev/SuperMetroidRebirth/'; HERE=ROOT+'editor/'; PUL=ROOT+'pulled/'; PRJ=HERE+'projects/'; WORLD=ROOT+'source/Game/game/world/'; PORT=int(sys.argv[1]) if len(sys.argv)>1 and sys.argv[1].isdigit() else 8778
 os.makedirs(PRJ,exist_ok=True)
 SAFE=re.compile(r'^[a-z0-9_]{1,40}$'); LOCK=threading.Lock()
@@ -48,7 +48,7 @@ def eyes(n):
         except Exception as e: log('look',n,repr(e))
     if n in _t: _t[n].cancel()
     _t[n]=threading.Timer(1.5,go); _t[n].daemon=True; _t[n].start()
-MY=PUL+'custom/'; KINDS={'backgrounds':'backgrounds','doors':'doors','art':'rooms/art','blocks':'rooms/blocks'}       # pictures Antonio brings in: pulled/custom
+MY=PUL+'custom/'; KINDS={'backgrounds':'backgrounds','doors':'doors','art':'rooms/art','blocks':'rooms/blocks','menus':'menus'}       # pictures Antonio brings in: pulled/custom
 def mine(k): d=MY+KINDS[k]; return sorted(f[:-4] for f in os.listdir(d) if f.endswith('.png')) if os.path.isdir(d) else []
 def drop(k,n):
     """takes an own picture off the list; the file is kept in pulled/custom/deleted"""
@@ -294,6 +294,7 @@ def build(name,p):
         for n in glob.glob(L+'objects/zm_launcher/*.png'): os.makedirs(O+'objects/zm_launcher',exist_ok=True); shutil.copy(n,O+'objects/zm_launcher/')
         os.makedirs(O+'code',exist_ok=True); shutil.copy(L+'code/zm_launcher.luau',O+'code/'); base=json.load(open(L+'objects/zm_launcher.json'))
         for v in speeds: base['numbers']['speed']=v; w(f'objects/ed_launcher_{str(v).replace(".","_")}.json',base)
+    screens.build(p,O,w)
     W+=[b for b in look.look(name,p)[1] if b not in W and 'leads nowhere' not in b]
     title=re.sub(r'[^A-Za-z0-9 ]','',p.get('title') or name)[:24] or 'My rooms'
     w('mod.json',{'id':mid,'name':title,'author':'Antonio','description':'Made in the room editor. Private.','api':1})
@@ -333,6 +334,7 @@ class H(http.server.BaseHTTPRequestHandler):
             if p=='/rooms': return s.out(rooms())
             if p=='/backs': return s.out(backs())
             if p=='/doors': return s.out(doors())
+            if p=='/screens': return s.out({**screens.info(),'mine':mine('menus')})
             if p=='/assets': return s.out(assets())
             if p.startswith('/asset/') and p.endswith('.png'): return s.out(open(look.asset_file(p[7:-4]),'rb').read(),'image/png',cache=not p.startswith('/asset/custom/'))
             m=re.match(r'^/report/([a-z0-9_]{1,40})$',p)
@@ -357,6 +359,7 @@ class H(http.server.BaseHTTPRequestHandler):
         try:
             if a[0]=='import' and a[1] in KINDS: return s.out(bring(a[1],b))
             if a[0]=='delete' and a[1] in('backgrounds','doors','blocks'): return s.out(drop(a[1],b.get('name')))
+            if a[0]=='screen' and a[1] in screens.SCREENS: return s.out(screens.show(a[1],b))
             if a[0]=='save': save(a[1],b); eyes(a[1]); return s.out({'ok':True})
             if a[0]=='build': save(a[1],b); return s.out(build(a[1],b))
             if a[0]=='play':
