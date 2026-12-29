@@ -5,6 +5,9 @@
 !/NOTES.md
 !/editor/
 !/zm/
+!/README.md
+!/art/
+!/docs/
 /editor/*
 !/editor/*.py
 !/editor/page.html
@@ -22,3 +25,8 @@
 !/zm/*.py
 /editor/test_pictures/*
 !/editor/test_pictures/standin_*.png
+# docs: only the README pictures (drawn with stand-in blocks, no game art)
+/docs/*
+!/docs/pictures/
+/docs/pictures/*
+!/docs/pictures/*.png
