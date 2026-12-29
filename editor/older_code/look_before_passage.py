@@ -1,4 +1,4 @@
-"""Claude's eyes for the room editor: draws every room of a project and says in words what is in it and what looks wrong.
+"""The eyes of the room editor: draws every room of a project and says in words what is in it and what looks wrong.
 py -3.12 look.py PROJECT   -> prints the report; writes projects/pictures/PROJECT_ROOM.png and projects/pictures/PROJECT.txt"""
 import json,os,sys,re
 from functools import lru_cache

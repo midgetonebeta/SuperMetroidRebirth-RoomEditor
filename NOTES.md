@@ -1,7 +1,7 @@
 # Super Metroid: Rebirth, notes (2026-12-28)
 Asked for by Antonio: use it as a base, put an own character in, try the ball mechanics.
 - `download/` original zip v2.2.1 (sha256 96d448c0..., same as on GitHub), `game/` unpacked, `source/` code v2.2.1, `wiki/` guides. Nothing started yet.
-- Needs Antonio's own ROM: Super Metroid Japan/USA NTSC v1.0 (.smc or .sfc). None found on R:, and Claude does not download ROMs.
+- Needs Antonio's own ROM: Super Metroid Japan/USA NTSC v1.0 (.smc or .sfc). None found on R:, and no ROMs get downloaded for it.
 - No license file in the project: fine to mod at home, NOT a base for a game that gets published. Metroid itself is Nintendo's.
 - Mods: characters = sprite set (72x72 pictures per pose, SpriteSomething sheets can be imported); own rooms, objects, items, abilities as data (JSON); code in Luau.
 - Plan: 1 start the game with the ROM. 2 test mod: one room, ball, launcher, golf hit, domino, door. 3 own character instead of Samus. Later move what is fun into Antonio's own Godot game.
@@ -59,7 +59,7 @@ Order to redo it, from `zm/`: rip_rooms, rip_layers, rip_sprites, rip_samus, rip
 ## Loose pieces in the room editor (built 2026-12-28, was the priority 2 to do)
 - Left side, "Loose pieces": all pulled art of Zero Mission and Fusion. "Make it a loose piece" does the same with a part of any room.
 - In the project JSON each room has `pieces`: asset (path in pulled/ without .png), id, x and y (centre, pixels), angle (degrees, clockwise), scale, flipx, flipy, layer (behind / wall / front), z (order), crop, lock.
-- `editor/look.py PROJECT` = Claude's eyes: draws every room to projects/pictures and writes projects/pictures/PROJECT.txt with all coordinates, a letter map and what looks wrong. Runs by itself 1.5 s after every save. Jump height 6 blocks is an estimate.
+- `editor/look.py PROJECT` = the editor's eyes: draws every room to projects/pictures and writes projects/pictures/PROJECT.txt with all coordinates, a letter map and what looks wrong. Runs by itself 1.5 s after every save. Jump height 6 blocks is an estimate.
 - In the mod: "wall" pieces are drawn into the block pictures, "behind" and "front" are one backdrop picture and its .front.png (the names the game's own rooms use). The game cannot turn or resize pictures itself, so they are drawn turned. They do not move and nobody bumps into them.
 - Tested with the mouse in the browser and by putting a mod's pictures back together. NOT seen in the game yet, above all the front layer.
 

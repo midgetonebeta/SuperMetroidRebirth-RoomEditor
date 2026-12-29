@@ -43,7 +43,7 @@ if __name__=='__main__':
         if os.path.isdir(Z+d): shutil.rmtree(Z+d)          # only this script's own folders
     # moving figures of menus and cutscenes
     CODE=[f for f in ALLC if not f.startswith('data/') and re.match(r'(cutscenes/|menus/|chozodia_escape|ending|intro|tourian)',f)]
-    R.OUT='R:/BOF3/work/cctmp/claude/s/443424832961/scratchpad/dry/'
+    R.OUT='R:/GameDev/SuperMetroidRebirth/scratch/rip_rest_dry/'      # a dry run: these pictures are thrown away
     for f in CODE:
         try: run(f)
         except Exception as x: LOG.append(f'{f}: {type(x).__name__} {x}')

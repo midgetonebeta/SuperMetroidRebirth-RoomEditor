@@ -42,7 +42,7 @@ def assets():
     return _a
 _t={}
 def eyes(n):
-    """a little after the last change: pictures of the rooms and the report, for Claude to read"""
+    """a little after the last change: pictures of the rooms and the report, to read"""
     def go():
         try: look.look(n)
         except Exception as e: log('look',n,repr(e))
