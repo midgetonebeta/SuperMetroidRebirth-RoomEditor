@@ -143,7 +143,42 @@ def check(p):
             if t['type']=='door' and not look.upright(t) and (t['x']%256!=(0 if t['side']=='left' else 240) or t['y']%256>192): E.append(f'{r["name"]}: a door must stand on the side of a screen.')
             if t['type']=='pass' and not(0<=t['x']<=r['w']*16-64 and 0<=t['y']<=r['h']*16-64 and t['x']%16==t['y']%16==0): E.append(f'{r["name"]}: a passage must lie whole inside the room.')
             if not(0<=t['x']<r['w']*16 and 0<=t['y']<r['h']*16): W.append(f'{r["name"]}: a {t["type"]} lies outside the room.')
+    ids=[t['id'] for r in R.values() for t in r['things'] if t.get('id')]
+    for d in sorted({n for n in ids if ids.count(n)>1}): E.append('Two things share the name '+d+' ('+', '.join(f'{r["name"]}: {t["type"]}' for r in R.values() for t in r['things'] if t.get('id')==d)+'). Delete one and place it again.')
     return E,W
+def entries(d,at=None):
+    """names of the places play can begin at in a room file: entry points, and those lifts, ships and save stations lay themselves"""
+    o=[]
+    if isinstance(d,dict):
+        if d.get('kind')=='entry_point' and at: o.append(at)
+        o+=[d[k] for k in ('begins_at','resumes_at','saves_at') if isinstance(d.get(k),str) and d[k]]
+        for k,v in d.items(): o+=entries(v,k)
+    elif isinstance(d,list):
+        for v in d: o+=entries(v)
+    return o
+_own=None
+def twice(O):
+    """the game's own rule for a built mod: no two rooms, its own rooms among them, may have an entry point of the same name"""
+    global _own
+    read=lambda f:entries(json.load(open(f,encoding='utf8')).get('things',{}))
+    if _own is None: _own={n:os.path.basename(f) for f in glob.glob(WORLD+'rooms/*/*.room') for n in read(f)}
+    seen=dict(_own); E=[]
+    for f in sorted(glob.glob(O+'rooms/*/*.room')):
+        b=os.path.basename(f)
+        for n in read(f):
+            if n in seen: E.append(f'{seen[n]} and {b} both have an entry point named {n}. The game would stop.')
+            else: seen[n]=b
+    return E
+def saves_to_start(name):
+    """saved games of this project that begin at a Start: point them to the start room of now; the old file is kept in game_saves_backup"""
+    n=0; to=f'rooms/crateria/ed_{name}_start.room'
+    for f in glob.glob(ROOT+'game/saves/slot*.json'):
+        try: d=json.load(open(f,encoding='utf8'))
+        except ValueError: continue
+        if d.get('EntryPoint')!='Start' or d.get('Room')==to or not re.fullmatch(rf'rooms/crateria/ed_{name}_(r\d+|start)(_room)?\.room',d.get('Room') or ''): continue
+        b=ROOT+'game_saves_backup/'; os.makedirs(b,exist_ok=True); shutil.copy2(f,b+time.strftime('%Y%m%d_%H%M%S_')+os.path.basename(f))
+        d['Room']=to; open(f+'.new','w',encoding='utf8').write(json.dumps(d,separators=(',',':'))); os.replace(f+'.new',f); n+=1
+    if n: log('saves pointed to the start of now',name,n)
 def partner(p,t):
     a=t.get('to')
     if not a: return None
@@ -251,7 +286,6 @@ def build(name,p):
                 if c['def'].startswith('items/'): d['remembered_as']=f'ed_{name}_{t["id"]}'.lower()
                 th['Thing'+t['id']]=d
         w(key(i),{'area':'crateria','map_cell':[40+num%8,14],'map_cells':[],'versions':{'otherwise':{'layout_file':lay,'music':m[0],'music_set':m[-1],'screens':[2]*(W_//16*(H_//16))}},'player_in_view':[96,160],'view_above_while_rising':160,'things':th})
-    for i in p['rooms']: shutil.copy(O+key(start),O+f'rooms/crateria/ed_{name}_{i}.room')      # games saved before 2026-12-29 name the room itself: they begin at the start of now too
     if speeds:
         import importlib.util
         L=ROOT+'mods/zm-test/'
@@ -264,6 +298,8 @@ def build(name,p):
     w('modes/ed_mode.json',{'name':title,'description':'Made in the room editor.','code':'code/ed_mode.luau'})
     gr=''.join(f'\t\tself:grant("{g}")\n' for g in p.get('gear',['morph_ball','bombs']) if SAFE.match(g))
     w('code/ed_mode.luau','--!strict\nlocal Mode = {}\n\nfunction Mode.enter(self)\n\tself:write("heading", "'+title.upper()+'", 64, 64)\n\tself:write("go", "CONFIRM TO BEGIN", 64, 168)\n\tself:write("back", "CANCEL TO LEAVE", 64, 180)\nend\n\nfunction Mode.step(self)\n\tif self:pressed("cancel") then\n\t\tself:go_to_title()\n\telseif self:pressed("confirm") then\n'+gr+f'\t\tself:begin_game("{key(start)}", "Start")\n\tend\nend\n\nreturn Mode\n')
+    E=twice(O)
+    if E: log('entry points twice',mid,E); return {'ok':False,'errors':E,'warnings':W}
     with zipfile.ZipFile(O[:-1]+'.zip','w',zipfile.ZIP_DEFLATED) as z:
         for d,_,fs in os.walk(O):
             for f in fs: q=os.path.join(d,f); z.write(q,os.path.relpath(q,O))
@@ -323,7 +359,7 @@ class H(http.server.BaseHTTPRequestHandler):
             if a[0]=='build': save(a[1],b); return s.out(build(a[1],b))
             if a[0]=='play':
                 save(a[1],b); r=build(a[1],b)
-                if r['ok']: subprocess.Popen([ROOT+'game/SuperMetroidRebirth.exe','--mod='+r['folder'][:-1].replace('/','\\')],cwd=ROOT+'game'); log('play',a[1])
+                if r['ok']: saves_to_start(a[1]); subprocess.Popen([ROOT+'game/SuperMetroidRebirth.exe','--mod='+r['folder'][:-1].replace('/','\\')],cwd=ROOT+'game'); log('play',a[1])
                 return s.out(r)
         except Exception as e: log('ERROR',a,repr(e)); return s.out({'ok':False,'errors':[f'Something went wrong: {e}'],'warnings':[]})
         s.out({},c=404)
