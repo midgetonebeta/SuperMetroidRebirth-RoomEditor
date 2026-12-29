@@ -2,6 +2,7 @@
 (Darker, the game's list frames on top, see-through reserve tank box), and checks the result.
     py -3.12 menus_check.py three_games            uses the project's own Darker value, 50 if it has none
     py -3.12 menus_check.py three_games --dark 40
+    py -3.12 menus_check.py three_games --file projects/older/three_games_1229_0250.json      an older copy the editor kept
 Pictures: projects/pictures/menus_status_before.png and menus_status_after.png (2 times bigger, easier to look at).
 The project file is not changed. It prints ALL CHECKS PASSED only when every check passed, otherwise what failed.
 --root DIR stands in for R:/GameDev/SuperMetroidRebirth/ (for tests with stand-in pictures)."""
@@ -9,12 +10,27 @@ import argparse,copy,json,os,sys,tempfile,warnings
 warnings.filterwarnings("ignore",category=DeprecationWarning)        # Pillow 13 calls getdata old, it still works
 from PIL import Image,ImageChops,ImageFilter
 import look,screens
-ap=argparse.ArgumentParser(); ap.add_argument('project'); ap.add_argument('--dark',type=int); ap.add_argument('--root'); a=ap.parse_args()
+ap=argparse.ArgumentParser(); ap.add_argument('project'); ap.add_argument('--dark',type=int); ap.add_argument('--root'); ap.add_argument('--file'); a=ap.parse_args()
 ROOT=a.root.replace('\\','/').rstrip('/')+'/' if a.root else 'R:/GameDev/SuperMetroidRebirth/'
 if a.root: screens.A=ROOT+'game/assets/'; screens.REB=ROOT+'source/Game/game/menus/rebirth.png'; look.ROOT=ROOT; look.PUL=ROOT+'pulled/'
 PRJ=ROOT+'editor/projects/'; OUT=PRJ+'pictures/'; os.makedirs(OUT,exist_ok=True)
-p=json.load(open(PRJ+a.project+'.json',encoding='utf8')); m0=screens.tidy(p.get('menus')); c0=m0['parts'].get('base') or {}
-if not c0.get('asset'): sys.exit('FAILED: the page (Page and boxes) of this project has no picture of yours, so there is nothing to check.')
+import glob
+F=a.file or PRJ+a.project+'.json'; p=json.load(open(F,encoding='utf8')); m0=screens.tidy(p.get('menus')); c0=m0['parts'].get('base') or {}
+if not c0.get('asset'):
+    print(f'FAILED: in {F} the page (Page and boxes) of the Status screen has no picture of yours, so there is nothing to check.')
+    own={k:c['asset'] for k,c in m0['parts'].items() if c.get('asset')}
+    print('  Pictures of yours in its Menus tab: '+(', '.join(f'{screens.PARTS[k][0]} = {v}' for k,v in own.items()) if own else 'none, the Menus tab of this file holds no changes'))
+    old=[]
+    for f in sorted(glob.glob(PRJ+'older/'+a.project+'_*.json'),key=os.path.getmtime,reverse=True):
+        try: b=((json.load(open(f,encoding='utf8')).get('menus') or {}).get('parts') or {}).get('base') or {}
+        except (ValueError,OSError): continue
+        if b.get('asset'): old.append((f,b['asset']))
+    if old:
+        print('  Older copies the editor kept that do have a page picture (newest first):')
+        for f,v in old[:5]: print(f'    {os.path.relpath(f,ROOT+"editor")}  ({v})')
+        print(f'  Check one with: py -3.12 menus_check.py {a.project} --file {os.path.relpath(old[0][0],ROOT+"editor")}')
+    else: print('  No older copy in projects/older has a page picture either.')
+    sys.exit(1)
 before=copy.deepcopy(m0); [before['parts']['base'].pop(k,None) for k in('dark','frames','reserve')]
 after=copy.deepcopy(m0); after['parts']['base'].update(dark=a.dark if a.dark is not None else c0.get('dark') or 50,frames=True,reserve=True); after=screens.tidy(after)
 bad=[]; lines=[]
