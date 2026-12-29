@@ -159,7 +159,8 @@ def build(name,p):
     def w(f,s):
         os.makedirs(os.path.dirname(O+f) or O,exist_ok=True)
         open(O+f,'w',encoding='utf8',newline='\n').write(s if isinstance(s,str) else json.dumps(s,indent=1,ensure_ascii=False))
-    pics={}; imgs={}; speeds=set(); start=None; key=lambda i:f'rooms/{"crateria"}/ed_{name}_{i}.room'
+    pics={}; imgs={}; speeds=set(); start=next(i for i,r in p['rooms'].items() if any(t['type']=='start' for t in r['things']))
+    key=lambda i:f'rooms/crateria/ed_{name}_'+('start' if i==start else i+'_room')+'.room'      # a saved game names the room it began in: the start room always has the same name
     seen={}
     def shown(a):
         if a not in seen: seen[a]=Image.open(O+a).convert('RGBA')
@@ -223,7 +224,7 @@ def build(name,p):
             th['Backdrop']={'kind':'backdrop','picture':b+'.png','scroll_share':[1,1],'repeats':False}
         for n,t in enumerate(r['things']):
             ty=t['type']; x,y=t['x'],t['y']; q=partner(p,t) if ty in('door','lift') else None
-            if ty=='start': start=i; th['Start']={'kind':'entry_point','at':[x+8,y+16-22],'places_view':True,'view_at':[min(max(0,x+8-128),W_*16-256),min(max(0,(y//256)*256),H_*16-256)]}
+            if ty=='start': th['Start']={'kind':'entry_point','at':[x+8,y+16-22],'places_view':True,'view_at':[min(max(0,x+8-128),W_*16-256),min(max(0,(y//256)*256),H_*16-256)]}
             elif ty=='door' and q:
                 L=t['side']=='left'; X=x//16*16; Y=y//16*16
                 if (t.get('look') or look.DOOR).startswith('super_metroid') and not look.upright(t): th['Doorway'+t['id']]={'definition':'objects/doorway_right.json' if L else 'objects/doorway_left.json','at':[X+32 if L else X-16,Y],'doorway_of':'Way'+t['id']}
@@ -250,6 +251,7 @@ def build(name,p):
                 if c['def'].startswith('items/'): d['remembered_as']=f'ed_{name}_{t["id"]}'.lower()
                 th['Thing'+t['id']]=d
         w(key(i),{'area':'crateria','map_cell':[40+num%8,14],'map_cells':[],'versions':{'otherwise':{'layout_file':lay,'music':m[0],'music_set':m[-1],'screens':[2]*(W_//16*(H_//16))}},'player_in_view':[96,160],'view_above_while_rising':160,'things':th})
+    for i in p['rooms']: shutil.copy(O+key(start),O+f'rooms/crateria/ed_{name}_{i}.room')      # games saved before 2026-12-29 name the room itself: they begin at the start of now too
     if speeds:
         import importlib.util
         L=ROOT+'mods/zm-test/'
