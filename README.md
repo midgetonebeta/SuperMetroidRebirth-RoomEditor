@@ -47,7 +47,7 @@ Folders the editor uses, all under `R:\GameDev\SuperMetroidRebirth`:
 ## 2. Start the editor
 
 1. Double-click `editor\Room Editor.bat`.
-2. A small black window opens (the editor's server), and then the editor opens in its own Edge window. If Edge is missing, it opens in your normal browser at `http://localhost:8778`.
+2. A small black window opens (the editor's server), and then the editor opens in its own Edge window. If Edge is missing, it opens in your normal browser at `http://127.0.0.1:8778`.
 3. Leave the black window open while you work. Closing it stops the editor.
 
 The same from PowerShell:
@@ -58,6 +58,16 @@ py -3.12 editor.py --open
 ```
 
 Starting it a second time only brings back its window. The editor can only be reached from your own PC.
+
+**When another program uses port 8778:** the editor first asks whatever answers on 8778 whether it is the room editor. If it is another program, such as a bot's web page, the black window says which program it is and the editor starts on the next free port (8779, 8780 and so on, up to 8797), and opens its window there. A second start finds the editor on that port too. To start on a port of your own choice: `py -3.12 editor.py 8790 --open`.
+
+To see which program has a port, in PowerShell:
+
+```powershell
+Get-NetTCPConnection -LocalPort 8778 -State Listen | ForEach-Object { Get-CimInstance Win32_Process -Filter "ProcessId=$($_.OwningProcess)" | Select-Object ProcessId,Name,CommandLine }
+```
+
+The editor remembers the last project you opened for each address. On a new port it opens three games first; pick your project in the list once.
 
 The editor saves by itself after every change. It also keeps an older copy of the project for every ten minutes of work, the newest 20, in `editor\projects\older\`.
 
