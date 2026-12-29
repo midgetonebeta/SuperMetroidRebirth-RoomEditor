@@ -323,7 +323,7 @@ Run them from PowerShell in `R:\GameDev\SuperMetroidRebirth\editor`.
 py -3.12 look.py three_games
 ```
 
-**samus_glow.py** (or double click `Samus Glow.bat`) makes Samus and the words ENERGY, MISSILE and P-BOMB change color on the Status screen, runs a red wave over the pink squares behind her, and moves CONFIG and STATUS on the Map screen the same way. It reads your own Status picture and never changes it. The numbers at the top of the script set how far the colors go, how pale and bright they get, and the speed; `ON=False` stops it. It writes a `preview.gif` to look at before you press Play. The Status screen stands still until Samus owns an item of that page. For the moving words on the Map screen, the map can be scrolled a little further up and down than before.
+**samus_glow.py** (or double click `Samus Glow.bat`) makes Samus and the words ENERGY, MISSILE and P-BOMB change color on the Status screen, runs a red wave over the pink squares behind her, puts `art/ui/metroid_logo.png` in place of the small METROID word, and moves CONFIG and STATUS on the Map screen the same way. It reads your own Status picture and never changes it. The numbers at the top of the script set how far the colors go, how pale and bright they get, and the speed; `ON=False` stops it. It writes a `preview.gif` to look at before you press Play. The Status screen stands still until Samus owns an item of that page. For the moving words on the Map screen, the map can be scrolled a little further up and down than before.
 
 ```powershell
 py -3.12 samus_glow.py
@@ -368,7 +368,7 @@ py -3.12 menus_restore.py three_games projects\older\three_games_1229_0320.json
 
 <img src="art/backgrounds/broken_tank_room.png" width="400" alt="Broken tank room"> <img src="art/backgrounds/lab_console_room.png" width="400" alt="Lab console room">
 
-**Title logo and game over screens** (`art\ui\`): `title_logo.png`, `game_over_screen.png` and the all-red `game_over_screen_red.png`. The logo reads "SUPER METROID RAMPAGE", while the project is called Rebirth.
+**Title logo and game over screens** (`art\ui\`): `title_logo.png`, `game_over_screen.png` and the all-red `game_over_screen_red.png`, and `metroid_logo.png`, which `samus_glow.py` puts on the Status screen. The logo reads "SUPER METROID RAMPAGE", while the project is called Rebirth.
 
 <img src="art/ui/title_logo.png" width="400" alt="Title logo"> <img src="art/ui/game_over_screen_red.png" width="400" alt="Game over screen, all red">
 
