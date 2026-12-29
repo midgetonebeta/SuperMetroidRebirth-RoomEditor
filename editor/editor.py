@@ -129,6 +129,7 @@ def check(p):
     if len(starts)>1: E.append('There are %d Samus starts, keep only one.'%len(starts))
     for i,r in R.items():
         if r['w']%16 or r['h']%16: E.append(f'{r["name"]}: the size must be whole screens of 16 blocks.')
+        if r['w']*r['h']//256>50: E.append(f'{r["name"]}: {r["w"]*r["h"]//256} screens are too many, the game takes 50 at most.')
         for t in r['things']:
             if t['type'] in('door','lift'):
                 q=partner(p,t)
@@ -216,7 +217,7 @@ def build(name,p):
                 openc|=look.door_cells(t)
             if t['type']=='pass': openc|={(x,y) for x in range(t['x']//16,t['x']//16+4) for y in range(t['y']//16,t['y']//16+4)}
             if t['type']=='lift' and partner(p,t):
-                f=t['y']//16; way={(x,y) for x in look.lift_cols(t) for y in (range(0,f) if t['goes']=='up' else range(f+1,H_))}; openc|=way; keep|={(x,y) for x,y in way if (lambda c:c and (p['kinds'][c[3]]=='empty' or p['src'][c[0]].startswith('custom/')) and c[0]>=0)(r['cells'][y*W_+x])}
+                f=t['y']//16; way={(x,y) for x in look.lift_cols(t) for y in (range(0,f) if t['goes']=='up' else range(f+1,H_))}; openc|=way; keep|={(x,y) for x,y in way if (lambda c:c and c[0]>=0)(r['cells'][y*W_+x])}      # she rides through every block of the shaft, all their pictures stay
         solid={(x,t['y']//16) for t in r['things'] if t['type']=='lift' and partner(p,t) for x in look.lift_cols(t)}   # what she stands on to call the lift
         for t in r['things']:
             if t['type']=='launcher': x,y=t['x']//16,t['y']//16; solid|={(x-1,y),(x+1,y),(x-1,y+1),(x,y+1),(x+1,y+1)}; openc|={(x,y)}
@@ -259,7 +260,7 @@ def build(name,p):
             th['Backdrop']={'kind':'backdrop','picture':b+'.png','scroll_share':[1,1],'repeats':False}
         for n,t in enumerate(r['things']):
             ty=t['type']; x,y=t['x'],t['y']; q=partner(p,t) if ty in('door','lift') else None
-            if ty=='start': th['Start']={'kind':'entry_point','at':[x+8,y+16-22],'places_view':True,'view_at':[min(max(0,x+8-128),W_*16-256),min(max(0,(y//256)*256),H_*16-256)]}
+            if ty=='start': th['Start']={'kind':'entry_point','at':[x+8,y+16-22],'places_view':True,'view_at':[min(max(0,x+8-128),W_*16-256),min(y//256*256+(32 if y%256+16>208 else 0),H_*16-224)]}      # her feet have to be in view
             elif ty=='door' and q:
                 L=t['side']=='left'; X=x//16*16; Y=y//16*16
                 if (t.get('look') or look.DOOR).startswith('super_metroid') and not look.upright(t) and not t.get('clear'): th['Doorway'+t['id']]={'definition':'objects/doorway_right.json' if L else 'objects/doorway_left.json','at':[X+32 if L else X-16,Y],'doorway_of':'Way'+t['id']}
@@ -285,7 +286,9 @@ def build(name,p):
                 d={'definition':c['def'],'at':[x+8,y+8],**c['extra']}
                 if c['def'].startswith('items/'): d['remembered_as']=f'ed_{name}_{t["id"]}'.lower()
                 th['Thing'+t['id']]=d
-        w(key(i),{'area':'crateria','map_cell':[40+num%8,14],'map_cells':[],'versions':{'otherwise':{'layout_file':lay,'music':m[0],'music_set':m[-1],'screens':[2]*(W_//16*(H_//16))}},'player_in_view':[96,160],'view_above_while_rising':160,'things':th})
+        w(key(i),{'area':'crateria','map_cell':[40+num%8,14],'map_cells':[],'versions':{'otherwise':{'layout_file':lay,'music':m[0],'music_set':m[-1],'screens':[2]*(W_//16*(H_//16)),**({'scroll_layout':f'ed_{name}_{i}'} if W_*H_//256<50 else {})}},'player_in_view':[96,160],'view_above_while_rising':160,'things':th})
+    # the camera shows the last 2 rows of a room only when the screens below it are open too (KeptScrollCells: 50 cells, the room's own first)
+    w('rooms/scroll_layouts.json',{'layouts':{f'ed_{name}_{i}':(['open']*(r['w']//16)+['closed']*50)[:50-r['w']*r['h']//256] for i,r in p['rooms'].items() if r['w']*r['h']//256<50}})
     if speeds:
         import importlib.util
         L=ROOT+'mods/zm-test/'
