@@ -95,6 +95,8 @@ def picture(i,n,m):
     o=Image.new('RGBA',g.size); o.paste(a,(int(num(c.get('x'),-4096,4096)),int(num(c.get('y'),-4096,4096))))
     if i=='base' and c.get('frames'): o.alpha_composite(frames(n))       # the game's list frames on top of the own picture
     if i=='base': o.paste((0,0,0,0),(0,200,256,256))          # it is drawn over the buttons, so it stops above them
+    v=glow(m) if i=='base' else None
+    if v: o.alpha_composite(Image.open(v[0]+'00.png').convert('RGBA'),(v[1]['x'],v[1]['y']))          # the first moving picture lies in the page itself, because the moving part shows nothing in that moment
     if c.get('keep'): u=g.copy(); u.alpha_composite(o); o=u
     return o
 def box(m):
@@ -106,27 +108,44 @@ def gone(q):
     """hidden words. The game takes the lettering of its options from the first word of the page and of the first label and crashes on an empty list (PauseScreen.DressOf, 2026-12-29), so one word stays, far above the screen"""
     return [{**q[0],'y':-4000}] if q else []
 BY=80; TOP=32                              # how far a 16:9 window reaches past the old screen at each side; the row the top bar of Antonio's pictures starts at
-WIDE={k:f'pause/room_editor_wide_{k}.png' for k in('backdrop','base','bar')}
+WIDE={k:f'pause/room_editor_wide_{k}.png' for k in('sides','base','bar')}
 def top(m):
     """the clickable bar goes up onto the labels at the top of the own pictures, when both pictures are own and the game's bar and buttons are hidden.
-    The game puts the clicks where the bar's picture stands, and stops widening the backdrop at the bar (PauseScreen.ShowBar, ShowWide): so the backdrop is made wide here, for a 16:9 window.
+    The game puts the clicks where the bar's picture stands, and stops widening the backdrop at the bar (PauseScreen.ShowBar, ShowWide): so the two sides are drawn here, for a 16:9 window, as the picture of the hidden exit button.
+    The backdrop itself must stay where it is: the game lays the map by its place (PauseScreen.ShowMap, plane).
     New names, because the game squeezes a picture at an old name to its old size (ContentLibrary.LoadTexture)"""
     p=m['parts']; return all((p.get(i) or {}).get('hide') for i in('bar','page_btn','exit_btn')) and all((p.get(i) or {}).get('asset') and not p[i].get('hide') for i in('backdrop','base'))
 def wide(m):
     """the wide pictures by their names"""
     if not top(m): return {}
-    b=picture('backdrop',P+'backdrop.png',m); h=b.height; o=Image.new('RGBA',(256+2*BY,h)); o.paste(b,(BY,0))
+    b=picture('backdrop',P+'backdrop.png',m); h=b.height; o=Image.new('RGBA',(256+2*BY,h))
     def piece(x0,x1,at): o.paste(b.crop((x0,0,x1,200)),(at,0))
     piece(0,16,0); piece(240,256,240+2*BY)
     for q in range(0,BY,8): piece(16,24,16+q); piece(232,240,240+BY+q)
     a=Image.new('RGBA',(256+2*BY,h)); a.paste((0,0,0,255),(0,0,a.width,200)); a.paste(picture('base',P+'equipment_base.png',m),(BY,0))
-    return {WIDE['backdrop']:o.crop((0,TOP,o.width,h)),WIDE['base']:a,WIDE['bar']:Image.new('RGBA',(256+2*BY,18))}
+    return {WIDE['sides']:o,WIDE['base']:a,WIDE['bar']:Image.new('RGBA',(256+2*BY,18))}
 def glow(m):
     """the moving Samus made by samus_glow.py, when the page is the picture it was made from, at its real size and place: its folder and its numbers"""
     d=look.PUL+'custom/menus/samus_glow/'; c=m['parts'].get('base') or {}
     if not os.path.exists(d+'glow.json'): return None
     g=json.load(open(d+'glow.json')); ok=g['on'] and c.get('asset')==g['picture'] and not any(c.get(k) for k in('hide','crop','dark','x','y')) and num(c.get('scale'),.02,16,1)==1
     return (d,g) if ok else None
+def words(m):
+    """the moving CONFIG and STATUS of the Map screen, made by samus_glow.py: only for the Map picture they were made from, at its real size and place"""
+    d=look.PUL+'custom/menus/samus_glow/'; c=m['parts'].get('backdrop') or {}
+    if not os.path.exists(d+'glow.json'): return None
+    g=json.load(open(d+'glow.json')); w=g.get('map'); ok=g['on'] and w and c.get('asset')==w['picture'] and not any(c.get(k) for k in('hide','crop','dark','x','y')) and num(c.get('scale'),.02,16,1)==1
+    return (d,g,w) if ok else None
+def arrows(m):
+    """the map's four arrows as the mod has them: {way:[pictures]}. Up and down carry the words, because the game always moves the arrows. Down is drawn turned round by the game"""
+    q=words(m)
+    if not q: return {}
+    d,g,w=q; a=data('pause/pause.json')['map']; H=a['highlight']['updates']; b=data('pause/pause.json')['backdrops']['crateria']; steps=[i for i,u in enumerate(H) for _ in range(u)]; o={'up':[],'down':[]}
+    for k in range(g['frames']):
+        t=Image.open(f"{d}map_{k:02d}.png").convert('RGBA'); s=steps[k*g['hold']%len(steps)]
+        for way in o:
+            r=a['arrows'][way]; i=game(r['pictures'][s]); i=i.transpose(Image.ROTATE_180) if way=='down' else i; T=b['y']+w['y']; p=Image.new('RGBA',(256,r['y']+i.height-T)); p.paste(t,(w['x'],0)); p.alpha_composite(i,(r['x'],r['y']-T)); o[way].append(p.transpose(Image.ROTATE_180) if way=='down' else p)
+    return o
 def places(m):
     """pause.json as the mod changes it, whole; and only the changed values"""
     d=copy.deepcopy(data('pause/pause.json')); e=d['equipment']; no={i for i,c in m['parts'].items() if (c.get('nowords') or c.get('hide')) and i in WORDS}; ch={}
@@ -147,9 +166,7 @@ def places(m):
         if ('exit_btn' if k=='exit' else 'page_btn') in no: put(('buttons',k,'lit_words'),[])
     if (m['parts'].get('page_btn') or {}).get('hide'): put(('buttons','samus','y'),-4000); put(('buttons','map','y'),-4000)          # the game draws a grey plate under this button even when its picture is see-through (PauseScreen.PlacePlate), so the button goes far above the screen; pressing R does not depend on it
     if top(m):
-        for k,q in d['backdrops'].items():          # one row above the bar, so what the game widens itself is one black row
-            W0=copy.deepcopy(q['words']); x,y=q['x'],q['y']
-            for a,v in(('x',x-BY),('y',y+TOP),('picture',WIDE['backdrop']),('words',[{**w,'x':w['x']+BY,'y':w['y']-TOP} for w in W0])): put(('backdrops',k,a),v)
+        for a,v in(('x',-BY),('y',d['backdrops']['crateria']['y']),('lit',WIDE['sides'])): put(('buttons','exit',a),v)
         q=e['base']; W0=q['words']; x=q['x']
         for a,v in(('x',x-BY),('picture',WIDE['base']),('words',[{**w,'x':w['x']+BY} for w in W0])): put(('equipment','base',a),v)
         put(('frame',),[{'x':-BY,'y':TOP,'picture':WIDE['bar'],'words':[]}])
@@ -172,12 +189,20 @@ def places(m):
         for k in q['looks']: put(('equipment','selector','looks',k),[{**f[0],'y':-4000} if k=='reserves' else f[0],*f[1:]])          # the first look is see-through: the game takes clicks where it shows something (LineArea), and a click on Samus must switch nothing
         for k in e['controls']: put(('equipment','controls',k,'selector','x'),0); put(('equipment','controls',k,'selector','y'),0)
         for k in('mode_selector','transfer_selector'): put(('equipment','reserve',k,'x'),0); put(('equipment','reserve',k,'y'),0)
+    q=words(m)
+    if q:
+        g=q[1]; a=data('pause/pause.json')['map']; T=d['backdrops']['crateria']['y']+q[2]['y']; steps=[i for i,u in enumerate(a['highlight']['updates']) for _ in range(u)]
+        put(('map','highlight','updates'),[g['hold']]*g['frames']); put(('map','highlight','first_updates'),g['hold'])
+        for way,r in a['arrows'].items():
+            if way in('up','down'): put(('map','arrows',way,'x'),0); put(('map','arrows',way,'y'),T); put(('map','arrows',way,'pictures'),[f'pause/room_editor_words_{way}_{k:02d}.png' for k in range(g['frames'])])
+            else: put(('map','arrows',way,'pictures'),[r['pictures'][steps[k*g['hold']%len(steps)]] for k in range(g['frames'])])
+        for k in('top_edge','bottom_edge'): put(('map',k),120)          # an arrow shows only while the map can move that way (ScrollingMap.CanScroll): with both edges in the middle, any map, however small, can move up or down, so the words always move
     return d,ch
 @lru_cache(None)
 def font(f): l=data(f); return ImageFont.truetype(A+l['font'],l['size']),'#'+l['colours'][-1]
 def draw(s,m,marks=None):
     """the screen as the game shows it, and where each part stands: {id:[[x,y,w,h]]}. marks, a dict, gets the words drawn on each part as (text, mask), for checks"""
-    o=Image.new('RGBA',(W,H),'black'); boxes={}; mv={}; T=data('languages/english.json'); own={n:i for i in PARTS for n in paths(i)}; big=wide(m) if s!='title' else {}; own.update({WIDE[i]:i for i in WIDE})
+    o=Image.new('RGBA',(W,H),'black'); boxes={}; mv={}; T=data('languages/english.json'); own={n:i for i in PARTS for n in paths(i)}; big=wide(m) if s!='title' else {}; own.update({WIDE['sides']:'backdrop',WIDE['base']:'base',WIDE['bar']:'bar'})
     def put(q,pic=None,words=None,at=None,img=None):
         x,y=at or (q['x'],q['y']); n=pic or q['picture']; i=img if img is not None else big[n] if n in big else picture(own[n],n,m) if n in own else game(n); X,Y=x+OX,y+OY; -X<i.width and -Y<i.height and o.alpha_composite(i.crop((max(0,-X),max(0,-Y),i.width,i.height)),(max(0,X),max(0,Y)))
         if n in own: boxes.setdefault(own[n],[]).append([X,Y,i.width,i.height])
@@ -212,6 +237,8 @@ def build(p,O,w):
     if g:
         for k in range(g[1]['frames']):
             i=Image.open(f"{g[0]}{k:02d}.png").convert('RGBA'); f=f'pause/room_editor_samus_{k:02d}.png'; os.makedirs(os.path.dirname(O+f),exist_ok=True); (i if k else Image.new('RGBA',i.size)).save(O+f); n+=1
+    for way,L in arrows(m).items():
+        for k,i in enumerate(L): f=f'pause/room_editor_words_{way}_{k:02d}.png'; os.makedirs(os.path.dirname(O+f),exist_ok=True); i.save(O+f); n+=1
     for f,i in wide(m).items(): os.makedirs(os.path.dirname(O+f),exist_ok=True); i.save(O+f); n+=1
     b=box(m)
     if b is not None: f=reserve()[0]; os.makedirs(os.path.dirname(O+f),exist_ok=True); b.save(O+f); n+=1

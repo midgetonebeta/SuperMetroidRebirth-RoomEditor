@@ -1,4 +1,4 @@
-"""Makes the moving Samus of the Status screen: her colours and the pink squares behind her change in hue and saturation, in step; the words ENERGY, MISSILE and P-BOMB fade through their own colours; the rest of the picture stays still.
+"""Makes the moving Samus of the Status screen: her colours and the pink squares behind her change in hue and saturation, in step; the words ENERGY, MISSILE and P-BOMB fade through their own colours, and so do CONFIG and STATUS on the Map screen; the rest of the picture stays still.
 Double click "Samus Glow.bat", then press Play in the room editor. Change the numbers below, or give them: samus_glow.py --hue 360 --frames 36
 It reads pulled/custom/menus/fusion_status_full.png and never changes it."""
 import argparse,colorsys,json,math,os,shutil
@@ -7,17 +7,20 @@ from PIL import Image
 HUE=60          # how far the colour goes and comes back, in degrees (green to blue is about 80). 360 = all colours round and round
 SATURATION=60   # the palest it gets, in percent of the real colour. 100 = never paler
 BRIGHTNESS=115  # the brightest it gets, in percent. 100 = no change
-BACK=True       # the pink squares behind her move too, at the same speed. False = they stand still
+BACK=True       # a red wave runs over the pink squares behind her, from the top down and from the bottom up, at the same speed. False = they stand still
 BACK_HUE=40     # how far the pink goes and comes back, in degrees (40 = to red, -40 = to purple)
 BACK_SATURATION=90
-BACK_BRIGHTNESS=125
+BACK_BRIGHTNESS=130
+WAVE=4          # how many rows of squares from one red crest to the next. Lower = more, narrower waves
 WORDS=[(255,255,57),(255,74,74)]   # ENERGY, MISSILE and P-BOMB go from their green through these colours (yellow, red) and back. [] = they stand still
+MAPWORDS=True   # CONFIG and STATUS on the Map screen do the same as ENERGY. False = they stand still
 FRAMES=24       # how many pictures in one round of Samus. The words take one round of hers for each colour, so 3 rounds
 HOLD=3          # how long each picture stays, in sixtieths of a second (24 pictures x 3 = 1.2 seconds a round)
 ON=True         # False = Samus stands still again
 # ----------------------------------
 M=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','pulled','custom','menus',''); NAME='fusion_status_full'
 PAGE=(8,33,248,193)                                                    # what the preview shows
+MAP='fusion_map'; MAPBOXES=((24,42,46,49),(209,43,234,48)); NOTWORD={(209,46)}             # CONFIG and STATUS in the Map picture
 WORDROWS=(51,56); LETTER=(0x10,0xff,0x83)
 AREA=(80,74,164,192)                                                   # the panel she stands in
 SAMUS={(0x10,0xff,0x83),(0x10,0xb4,0x5a),(0x08,0x6a,0x31),(0,0x39,0x39)}   # only these colours, only inside the panel
@@ -27,20 +30,34 @@ def turned(c,hue,sat,val):
 def fade(a,b,t):
     """from colour a to b the short way round the colour circle, so it never turns grey on the way"""
     t=t*t*(3-2*t); (h,s,v),(i,u,w)=(colorsys.rgb_to_hsv(*(q/255 for q in c)) for c in(a,b)); d=(i-h+.5)%1-.5; return tuple(round(q*255) for q in colorsys.hsv_to_rgb((h+d*t)%1,s+(u-s)*t,v+(w-v)*t))+(255,)
-def make(hue=HUE,sat=SATURATION,bright=BRIGHTNESS,n=FRAMES,hold=HOLD,on=ON,out=M+'samus_glow/',back=BACK,words=WORDS):
+def make(hue=HUE,sat=SATURATION,bright=BRIGHTNESS,n=FRAMES,hold=HOLD,on=ON,out=M+'samus_glow/',back=BACK,words=WORDS,mapwords=MAPWORDS):
     n=max(2,min(60,n)); hold=max(1,min(120,hold)); a=Image.open(M+NAME+'.png').convert('RGBA'); at=lambda box,want,k:[(x,y,c,k) for y in range(box[1],box[3]) for x in range(box[0],box[2]) if (c:=a.getpixel((x,y))[:3]) in want]
     her=at(AREA,SAMUS,0); pink=at(AREA,PINK,1) if back else []; text=at((PAGE[0],WORDROWS[0],PAGE[2],WORDROWS[1]),{LETTER},2) if words else []; px=her+pink+text
     if len(her)<500: raise SystemExit('Samus was not found: only %d pixels in her colours. Were her colours changed in %s.png?'%(len(her),NAME))
     x0,y0,x1,y1=min(p[0] for p in px),min(p[1] for p in px),max(p[0] for p in px)+1,max(p[1] for p in px)+1; F=[]; ring=[LETTER,*words,LETTER]; rounds=len(ring)-1 if text else 1
+    rows=sorted({p[1] for p in pink}); band={}; b=-1          # rows of squares: the blue grid lines between them hold no pink
+    for y in rows: b+=y-1 not in band; band[y]=b
+    mid=(AREA[1]+AREA[3])/2; top=sum(1 for i in set(band.values()) if min(y for y in band if band[y]==i)<mid); far={y:(i if i<top else b-i) for y,i in band.items()}          # how many rows from the edge it starts at, top or bottom
     for k in range(n*rounds):
         t=k%n/n; w=(1-math.cos(2*math.pi*t))/2          # w goes 0, 1, 0: the round has no jump, and picture 0 is the real colours
-        turn=[(q*t if abs(q)>=360 else q*w,1+(u/100-1)*w,1+(v/100-1)*w) for q,u,v in((hue,sat,bright),(BACK_HUE,BACK_SATURATION,BACK_BRIGHTNESS))]
+        def turn(q,u,v,w): return (q*t if abs(q)>=360 else q*w,1+(u/100-1)*w,1+(v/100-1)*w)
+        body=turn(hue,sat,bright,w); wave={i:turn(BACK_HUE,BACK_SATURATION,BACK_BRIGHTNESS,((1+math.cos(2*math.pi*(t-i/max(1,WAVE))))/2)**1.5) for i in set(far.values())}
         o=Image.new('RGBA',(x1-x0,y1-y0))
-        for x,y,c,i in px: o.putpixel((x-x0,y-y0),turned(c,*turn[i]) if i<2 else fade(ring[k//n],ring[k//n+1],t))
+        for x,y,c,i in px: o.putpixel((x-x0,y-y0),turned(c,*(wave[far[y]] if i else body)) if i<2 else fade(ring[k//n],ring[k//n+1],t))
         F.append(o)
     shutil.rmtree(out,ignore_errors=True); os.makedirs(out)
     for k,o in enumerate(F): o.save(f'{out}{k:02d}.png')
-    json.dump({'on':on,'picture':'custom/menus/'+NAME,'x':x0,'y':y0,'frames':len(F),'hold':hold},open(out+'glow.json','w'))
+    info={}
+    if words and mapwords and rounds==len(ring)-1:
+        e=Image.open(M+MAP+'.png').convert('RGBA'); L={(0x10,0xff,0x83):1,(0x10,0xf8,0x80):1,(0x10,0xb4,0x5a):.7}; X=min(b[0] for b in MAPBOXES); Y=min(b[1] for b in MAPBOXES); X1=max(b[2] for b in MAPBOXES); Y1=max(b[3] for b in MAPBOXES)
+        q=[(x,y,L[c]) for b in MAPBOXES for y in range(b[1],b[3]) for x in range(b[0],b[2]) if (x,y) not in NOTWORD and (c:=e.getpixel((x,y))[:3]) in L]
+        if len(q)<60: raise SystemExit('CONFIG and STATUS were not found in %s.png. Were they moved? Then change MAPBOXES.'%MAP)
+        for k in range(n*rounds):
+            o=Image.new('RGBA',(X1-X,Y1-Y)); c=fade(ring[k//n],ring[k//n+1],k%n/n)
+            for x,y,z in q: o.putpixel((x-X,y-Y),tuple(round(v*z) for v in c[:3])+(255,))
+            o.save(f'{out}map_{k:02d}.png')
+        info={'map':{'picture':'custom/menus/'+MAP,'x':X,'y':Y}}
+    json.dump({**info,'on':on,'picture':'custom/menus/'+NAME,'x':x0,'y':y0,'frames':len(F),'hold':hold},open(out+'glow.json','w'))
     G=[]
     for o in F: q=a.copy(); q.alpha_composite(o,(x0,y0)); q=q.crop(PAGE); G.append(q.convert('RGB').resize((q.width*3,q.height*3),0))
     G[0].save(out+'preview.gif',save_all=True,append_images=G[1:],duration=round(hold*1000/60),loop=0); return len(her),len(pink),len(text),len(F),out

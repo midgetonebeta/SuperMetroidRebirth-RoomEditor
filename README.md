@@ -323,7 +323,7 @@ Run them from PowerShell in `R:\GameDev\SuperMetroidRebirth\editor`.
 py -3.12 look.py three_games
 ```
 
-**samus_glow.py** (or double click `Samus Glow.bat`) makes Samus, the pink squares behind her and the words ENERGY, MISSILE and P-BOMB change color on the Status screen. It reads your own Status picture and never changes it. The numbers at the top of the script set how far the colors go, how pale and bright they get, and the speed; `ON=False` stops it. It writes a `preview.gif` to look at before you press Play. Samus stands still until she owns an item of that page.
+**samus_glow.py** (or double click `Samus Glow.bat`) makes Samus and the words ENERGY, MISSILE and P-BOMB change color on the Status screen, runs a red wave over the pink squares behind her, and moves CONFIG and STATUS on the Map screen the same way. It reads your own Status picture and never changes it. The numbers at the top of the script set how far the colors go, how pale and bright they get, and the speed; `ON=False` stops it. It writes a `preview.gif` to look at before you press Play. The Status screen stands still until Samus owns an item of that page. For the moving words on the Map screen, the map can be scrolled a little further up and down than before.
 
 ```powershell
 py -3.12 samus_glow.py
