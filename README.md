@@ -251,6 +251,13 @@ Settings for a picture of yours:
 - Only for the Status page ("Page and boxes"):
   - **Put the game's list frames on top:** the boxes around SUPPLY, SUIT, MISC., BEAM and BOOTS come back over your picture, with their black insides see-through.
   - **Make the reserve tank box see-through:** the black box under SUPPLY, which the game draws when you have no reserve tank, shows your picture through it.
+  - **Hide the reserve tank:** the box, the bar and the arrow at the left side all go away.
+
+A picture as big as the whole page (256 x 256) goes on at 100 %, and picking a picture again keeps your settings.
+
+**Your own Status and Map pictures with the game's buttons hidden:** when the button bar, the Map and Samus buttons and the Exit button are hidden and both pages have a picture of yours, mouse clicks move up to the top row: left is L (settings), the middle is the way out, right is R (Status or Map). This is made for a 16:9 window. What L and R do is part of the game's code and can't be changed here.
+
+**Moving Samus on the Status screen:** see `samus_glow.py` in [Tools next to the editor](#16-tools-next-to-the-editor).
 
 The page picture is drawn over the button bar in the game, so it stops at row 200. REBIRTH and PRESS START on the title screen, the list of saves and the options are drawn by the game's code and can't be changed here.
 
@@ -316,6 +323,12 @@ Run them from PowerShell in `R:\GameDev\SuperMetroidRebirth\editor`.
 py -3.12 look.py three_games
 ```
 
+**samus_glow.py** (or double click `Samus Glow.bat`) makes Samus, the pink squares behind her and the words ENERGY, MISSILE and P-BOMB change color on the Status screen. It reads your own Status picture and never changes it. The numbers at the top of the script set how far the colors go, how pale and bright they get, and the speed; `ON=False` stops it. It writes a `preview.gif` to look at before you press Play. Samus stands still until she owns an item of that page.
+
+```powershell
+py -3.12 samus_glow.py
+```
+
 **menus_check.py** draws the Status screen of a project before and after the Menus page fixes (Darker, list frames, reserve box) and checks it:
 
 ```powershell
@@ -376,6 +389,7 @@ How they can go into the editor today:
 
 - Seen in the real game: rooms with backgrounds and loose pieces behind and on the blocks, passages up and down and across, lifts both ways with no holes in the shafts, Samus' whole boots at the bottom of a room, loading past the entry point error.
 - Not seen in the game yet: the front layer, the slower-moving background, the new Menus tab screens and their page fixes, own door pictures, recolored blocks, and loading a save after moving the start.
+- Seen in the real game, 2026-12-29: the title loads again after the hidden words crash, and the Map and Status pages open. Not seen in the game yet: the clicks on the top row, the hidden reserve tank arrow, and the moving Samus.
 - The Menus page fixes were tested in the cloud with stand-in pictures only, not with the real game pictures.
 
 The pictures in this README were made by running the editor with stand-in blocks; they show the editor's real buttons and panels, not the game art.

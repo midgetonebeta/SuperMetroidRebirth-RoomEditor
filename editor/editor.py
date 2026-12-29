@@ -371,10 +371,18 @@ class H(http.server.BaseHTTPRequestHandler):
 def window():
     ed=[e for e in (r'C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe',r'C:\Program Files\Microsoft\Edge\Application\msedge.exe') if os.path.exists(e)]
     subprocess.Popen([ed[0],f'--app=http://localhost:{PORT}/','--window-size=1700,950']) if ed else webbrowser.open(f'http://localhost:{PORT}/')
+def stop_old():
+    """True when the editor that already runs is older than its code and was stopped: it would go on building mods with the old code"""
+    c=("$c=Get-NetTCPConnection -LocalPort %d -State Listen -EA 0|select -First 1; if($c){$p=Get-CimInstance Win32_Process -Filter ('ProcessId='+$c.OwningProcess); "
+       "$p.ProcessId; ([DateTimeOffset]$p.CreationDate).ToUnixTimeSeconds(); $p.CommandLine}")%PORT
+    a=subprocess.run(['powershell','-NoProfile','-Command',c],capture_output=True,text=True).stdout.split('\n',2)
+    if len(a)<3 or 'editor.py' not in a[2] or 'python' not in a[2].lower(): return False
+    if int(a[1])>=max(os.path.getmtime(HERE+x) for x in('editor.py','screens.py','look.py')): return False
+    subprocess.run(['taskkill','/F','/PID',a[0].strip()],capture_output=True); time.sleep(1); log('stopped the older editor',a[0].strip()); return True
 if __name__=='__main__':
     import socket
     with socket.socket() as q:
-        if q.connect_ex(('127.0.0.1',PORT))==0:      # already running: only show its window
+        if q.connect_ex(('127.0.0.1',PORT))==0 and not stop_old():      # already running with the code of now: only show its window
             if '--open' in sys.argv: window()
             sys.exit()
     v=S(('127.0.0.1',PORT),H); print(f'Room editor on http://localhost:{PORT}  (close this window to stop it)',flush=True); log('start',PORT)

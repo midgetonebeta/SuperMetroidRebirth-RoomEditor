@@ -66,7 +66,9 @@ def frames(n):
 def fit(i,c):
     """a picture that was just put in: its real size when that nearly fits, else as big as fits; in the middle"""
     if c.get('asset') and c.get('scale') is None:
-        a=art(c); w,h=names()[paths(i)[0]]['size']; x,y,aw,ah=PARTS[i][2] or [0,0,w,h]; l,t,r,b=(a.getbbox() if i not in COVER else None) or (0,0,*a.size); z=(max if i in COVER else min)(aw/(r-l),ah/(b-t))      # empty space around it does not count
+        a=art(c); w,h=names()[paths(i)[0]]['size']
+        if i=='base' and a.size==(w,h): c.update(scale=1,x=0,y=0); return c          # a picture drawn for the whole page goes on as it is
+        x,y,aw,ah=PARTS[i][2] or [0,0,w,h]; l,t,r,b=(a.getbbox() if i not in COVER else None) or (0,0,*a.size); z=(max if i in COVER else min)(aw/(r-l),ah/(b-t))      # empty space around it does not count
         if i not in COVER and 1<=z<1.5: z=1
         c.update(scale=round(z,4),x=round(x+(aw-(r+l)*z)/2),y=round(y+(ah-(b+t)*z)/2))
     return c
@@ -74,10 +76,10 @@ def tidy(m):
     m=m if isinstance(m,dict) else {}; o={'parts':{},'moves':{}}
     for i,c in (m.get('parts') or {}).items():
         if i not in PARTS or not isinstance(c,dict): continue
-        c={k:c[k] for k in('asset','crop','x','y','scale','keep','clear','dark','frames','reserve','nowords','hide') if c.get(k) is not None and c[k] is not False}
+        c={k:c[k] for k in('asset','crop','x','y','scale','keep','clear','dark','frames','reserve','noreserve','nowords','hide') if c.get(k) is not None and c[k] is not False}
         if 'dark' in c: c['dark']=int(num(c['dark'],0,90))
         if not c.get('dark'): c.pop('dark',None)
-        if i!='base': c.pop('frames',None); c.pop('reserve',None)
+        if i!='base': c.pop('frames',None); c.pop('reserve',None); c.pop('noreserve',None)
         c=fit(i,c)
         if c: o['parts'][i]=c
     for g,v in (m.get('moves') or {}).items():
@@ -98,7 +100,33 @@ def picture(i,n,m):
 def box(m):
     """the reserve tank box as the mod has it, None when it stays the game's own"""
     c=m['parts'].get('base') or {}
+    if c.get('noreserve') and not c.get('hide'): return Image.new('RGBA',game(reserve()[0]).size)
     return see(game(reserve()[0])) if c.get('asset') and c.get('reserve') and not c.get('hide') else None
+def gone(q):
+    """hidden words. The game takes the lettering of its options from the first word of the page and of the first label and crashes on an empty list (PauseScreen.DressOf, 2026-12-29), so one word stays, far above the screen"""
+    return [{**q[0],'y':-4000}] if q else []
+BY=80; TOP=32                              # how far a 16:9 window reaches past the old screen at each side; the row the top bar of Antonio's pictures starts at
+WIDE={k:f'pause/room_editor_wide_{k}.png' for k in('backdrop','base','bar')}
+def top(m):
+    """the clickable bar goes up onto the labels at the top of the own pictures, when both pictures are own and the game's bar and buttons are hidden.
+    The game puts the clicks where the bar's picture stands, and stops widening the backdrop at the bar (PauseScreen.ShowBar, ShowWide): so the backdrop is made wide here, for a 16:9 window.
+    New names, because the game squeezes a picture at an old name to its old size (ContentLibrary.LoadTexture)"""
+    p=m['parts']; return all((p.get(i) or {}).get('hide') for i in('bar','page_btn','exit_btn')) and all((p.get(i) or {}).get('asset') and not p[i].get('hide') for i in('backdrop','base'))
+def wide(m):
+    """the wide pictures by their names"""
+    if not top(m): return {}
+    b=picture('backdrop',P+'backdrop.png',m); h=b.height; o=Image.new('RGBA',(256+2*BY,h)); o.paste(b,(BY,0))
+    def piece(x0,x1,at): o.paste(b.crop((x0,0,x1,200)),(at,0))
+    piece(0,16,0); piece(240,256,240+2*BY)
+    for q in range(0,BY,8): piece(16,24,16+q); piece(232,240,240+BY+q)
+    a=Image.new('RGBA',(256+2*BY,h)); a.paste((0,0,0,255),(0,0,a.width,200)); a.paste(picture('base',P+'equipment_base.png',m),(BY,0))
+    return {WIDE['backdrop']:o.crop((0,TOP,o.width,h)),WIDE['base']:a,WIDE['bar']:Image.new('RGBA',(256+2*BY,18))}
+def glow(m):
+    """the moving Samus made by samus_glow.py, when the page is the picture it was made from, at its real size and place: its folder and its numbers"""
+    d=look.PUL+'custom/menus/samus_glow/'; c=m['parts'].get('base') or {}
+    if not os.path.exists(d+'glow.json'): return None
+    g=json.load(open(d+'glow.json')); ok=g['on'] and c.get('asset')==g['picture'] and not any(c.get(k) for k in('hide','crop','dark','x','y')) and num(c.get('scale'),.02,16,1)==1
+    return (d,g) if ok else None
 def places(m):
     """pause.json as the mod changes it, whole; and only the changed values"""
     d=copy.deepcopy(data('pause/pause.json')); e=d['equipment']; no={i for i,c in m['parts'].items() if (c.get('nowords') or c.get('hide')) and i in WORDS}; ch={}
@@ -106,31 +134,52 @@ def places(m):
         a,b=d,ch
         for k in path[:-1]: a=a[k]; b=b.setdefault(k,{})
         a[path[-1]]=v; b[path[-1]]=v
-    if 'base' in no: put(('equipment','base','words'),[])
+    if 'base' in no: put(('equipment','base','words'),gone(e['base']['words']))
+    c=m['parts'].get('base') or {}
+    if c.get('noreserve') and not c.get('hide'):          # everything of the reserve tanks goes far above the screen, the arrow too, which the game draws even without a tank
+        r=e['reserve']
+        for k in('arrow_none','arrow','arrow_lit','arrow_pulse','tank','auto','manual','mode_selector','transfer_selector'): put(('equipment','reserve',k,'y'),-4000)
+        put(('equipment','reserve','figure_places'),[{**q,'y':-4000} for q in r['figure_places']]); put(('equipment','reserve','bar','places'),[{**q,'y':-4000} for q in r['bar']['places']])
     if 'backdrop' in no:
         for k in d['backdrops']: put(('backdrops',k,'words'),[])
     if 'bar' in no: put(('frame',),[{**q,'words':[]} for q in d['frame']])
     for k in d['buttons']:
         if ('exit_btn' if k=='exit' else 'page_btn') in no: put(('buttons',k,'lit_words'),[])
+    if (m['parts'].get('page_btn') or {}).get('hide'): put(('buttons','samus','y'),-4000); put(('buttons','map','y'),-4000)          # the game draws a grey plate under this button even when its picture is see-through (PauseScreen.PlacePlate), so the button goes far above the screen; pressing R does not depend on it
+    if top(m):
+        for k,q in d['backdrops'].items():          # one row above the bar, so what the game widens itself is one black row
+            W0=copy.deepcopy(q['words']); x,y=q['x'],q['y']
+            for a,v in(('x',x-BY),('y',y+TOP),('picture',WIDE['backdrop']),('words',[{**w,'x':w['x']+BY,'y':w['y']-TOP} for w in W0])): put(('backdrops',k,a),v)
+        q=e['base']; W0=q['words']; x=q['x']
+        for a,v in(('x',x-BY),('picture',WIDE['base']),('words',[{**w,'x':w['x']+BY} for w in W0])): put(('equipment','base',a),v)
+        put(('frame',),[{'x':-BY,'y':TOP,'picture':WIDE['bar'],'words':[]}])
+        put(('buttons','map','x'),14); put(('buttons','samus','x'),210)          # left of 14+40 is L, right of 210 is R (each a few pixels wider in the game), between them is the way out
     def go(path,q,v):
         put(path+('x',),q['x']+v[0]); put(path+('y',),q['y']+v[1])
     for k,c in e['controls'].items():
         t='beam' if c['beam'] else 'item'
         for s in('on','off'):
-            if f'{t}_{s}' in no: put(('equipment','controls',k,s+'_words'),[])
+            if f'{t}_{s}' in no: put(('equipment','controls',k,s+'_words'),gone(c[s+'_words']))
         v=m['moves'].get(group(k,c))
         if v: go(('equipment','controls',k),c,v); go(('equipment','controls',k,'selector'),c['selector'],v)
     if 'beams' in m['moves']: go(('equipment','hyper'),e['hyper'],m['moves']['beams'])
     if 'body' in m['moves']:
         for k,q in e['wireframes'].items(): go(('equipment','wireframes',k),q,m['moves']['body'])
+    g=glow(m)
+    if g:          # the game's selector is the one thing on the page that always moves: its looks become Samus, and it stays on her whatever is selected
+        g=g[1]; b=data('pause/pause.json')['equipment']['base']; q=e['selector']; at={'x':b['x']+g['x'],'y':b['y']+g['y'],'words':[]}; f=[{**at,'picture':f'pause/room_editor_samus_{k:02d}.png'} for k in range(g['frames'])]
+        put(('equipment','selector','updates'),[g['hold']]*g['frames']); put(('equipment','selector','first_updates'),g['hold'])
+        for k in q['looks']: put(('equipment','selector','looks',k),[{**f[0],'y':-4000} if k=='reserves' else f[0],*f[1:]])          # the first look is see-through: the game takes clicks where it shows something (LineArea), and a click on Samus must switch nothing
+        for k in e['controls']: put(('equipment','controls',k,'selector','x'),0); put(('equipment','controls',k,'selector','y'),0)
+        for k in('mode_selector','transfer_selector'): put(('equipment','reserve',k,'x'),0); put(('equipment','reserve',k,'y'),0)
     return d,ch
 @lru_cache(None)
 def font(f): l=data(f); return ImageFont.truetype(A+l['font'],l['size']),'#'+l['colours'][-1]
 def draw(s,m,marks=None):
     """the screen as the game shows it, and where each part stands: {id:[[x,y,w,h]]}. marks, a dict, gets the words drawn on each part as (text, mask), for checks"""
-    o=Image.new('RGBA',(W,H),'black'); boxes={}; mv={}; T=data('languages/english.json'); own={n:i for i in PARTS for n in paths(i)}
+    o=Image.new('RGBA',(W,H),'black'); boxes={}; mv={}; T=data('languages/english.json'); own={n:i for i in PARTS for n in paths(i)}; big=wide(m) if s!='title' else {}; own.update({WIDE[i]:i for i in WIDE})
     def put(q,pic=None,words=None,at=None,img=None):
-        x,y=at or (q['x'],q['y']); n=pic or q['picture']; i=img if img is not None else picture(own[n],n,m) if n in own else game(n); X,Y=x+OX,y+OY; o.alpha_composite(i.crop((max(0,-X),max(0,-Y),i.width,i.height)),(max(0,X),max(0,Y)))
+        x,y=at or (q['x'],q['y']); n=pic or q['picture']; i=img if img is not None else big[n] if n in big else picture(own[n],n,m) if n in own else game(n); X,Y=x+OX,y+OY; -X<i.width and -Y<i.height and o.alpha_composite(i.crop((max(0,-X),max(0,-Y),i.width,i.height)),(max(0,X),max(0,Y)))
         if n in own: boxes.setdefault(own[n],[]).append([X,Y,i.width,i.height])
         for w in (q.get('words') if words is None else words) or []:
             f,c=font(w['lettering']); k=Image.new('L',o.size); r=ImageDraw.Draw(k); r.fontmode='1'; r.text((X+w['x'],Y+w['y']),T.get(w['words'],''),font=f,fill=255); o.paste(c,(0,0),k)
@@ -144,7 +193,7 @@ def draw(s,m,marks=None):
     for k,b in d['buttons'].items():
         lit=k=='exit' or k==('map' if s=='status' else 'samus'); put(b,b['lit'] if lit else b['dim'],b['lit_words'] if lit else [])
     if s=='map': return o,boxes,mv
-    put(e['base']); put(e['reserve']['absent'],img=box(m))
+    put(e['base']); put(e['reserve']['absent'],img=box(m)); put(e['reserve']['arrow_none'])
     for n,(k,c) in enumerate(e['controls'].items()):
         off=k in('plasma_beam','screw_attack'); mv.setdefault(group(k,c),[]).append(put(c,c['off' if off else 'on'],c['off_words' if off else 'on_words']))
     mv['body']=[put(e['wireframes']['varia'])]
@@ -159,8 +208,18 @@ def build(p,O,w):
     for i,c in m['parts'].items():
         if not c.get('asset') and not c.get('hide'): continue
         for f in paths(i): os.makedirs(os.path.dirname(O+f),exist_ok=True); picture(i,f,m).save(O+f); n+=1
+    g=glow(m)
+    if g:
+        for k in range(g[1]['frames']):
+            i=Image.open(f"{g[0]}{k:02d}.png").convert('RGBA'); f=f'pause/room_editor_samus_{k:02d}.png'; os.makedirs(os.path.dirname(O+f),exist_ok=True); (i if k else Image.new('RGBA',i.size)).save(O+f); n+=1
+    for f,i in wide(m).items(): os.makedirs(os.path.dirname(O+f),exist_ok=True); i.save(O+f); n+=1
     b=box(m)
     if b is not None: f=reserve()[0]; os.makedirs(os.path.dirname(O+f),exist_ok=True); b.save(O+f); n+=1
+    U=look.PUL+'custom/menu_over/'                       # any menu picture of the game, replaced by the file at its own name
+    for d,_,fs in os.walk(U):
+        for f in fs:
+            r=os.path.relpath(os.path.join(d,f),U).replace(chr(92),'/')
+            if r in names(): os.makedirs(os.path.dirname(O+r),exist_ok=True); Image.open(U+r).convert('RGBA').save(O+r); n+=1
     ch=places(m)[1]
     if ch: w('pause/pause.json',ch)
     f=m['parts'].get('floor') or {}
