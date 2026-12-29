@@ -1,5 +1,7 @@
 """The Menus tab: the game's Status, Map and Title screens, drawn from the game's own data, and the pictures and places Antonio changes in them.
-A project keeps it in p['menus'] = {'parts':{id:{asset,crop,x,y,scale,keep,clear,nowords,hide}},'moves':{group:[dx,dy]}}"""
+A project keeps it in p['menus'] = {'parts':{id:{asset,crop,x,y,scale,keep,clear,dark,frames,reserve,nowords,hide}},'moves':{group:[dx,dy]}}
+dark = own picture this many percent darker (0 to 90); frames and reserve are for the page ('base') only: the game's list frames go back on top of it,
+the black box of the reserve tank (drawn when there is none) gets see-through black"""
 import json,os,base64,io,copy
 from functools import lru_cache
 from PIL import Image,ImageDraw,ImageFont
@@ -42,12 +44,25 @@ def num(v,lo,hi,d=0):
     try: v=float(v)
     except (TypeError,ValueError): return d
     return max(lo,min(hi,v)) if v==v else d
+def see(i):
+    """black (look.BLACK or darker) becomes see-through"""
+    i=i.copy(); m=Image.new('L',i.size); m.putdata([0 if r<=look.BLACK and g<=look.BLACK and b<=look.BLACK else a for r,g,b,a in i.getdata()]); i.putalpha(m); return i
+def darker(i,v):
+    """v percent darker; see-through stays as it is"""
+    v=num(v,0,90)
+    if not v: return i
+    f=1-v/100; r,g,b,a=i.split(); return Image.merge('RGBA',[c.point(lambda q:round(q*f)) for c in(r,g,b)]+[a])
 def art(c):
     i=look.asset(c['asset']); k=c.get('crop')
     if k: x,y,w,h=(int(num(n,0,8192)) for n in k); i=i.crop((min(x,i.width-1),min(y,i.height-1),min(x+max(1,w),i.width),min(y+max(1,h),i.height)))
-    if c.get('clear'):
-        i=i.copy(); m=Image.new('L',i.size); m.putdata([0 if r<=look.BLACK and g<=look.BLACK and b<=look.BLACK else a for r,g,b,a in i.getdata()]); i.putalpha(m)
-    return i
+    if c.get('clear'): i=see(i)
+    return darker(i,c.get('dark'))          # after the black went: darkened colours must not turn see-through
+def reserve():
+    """the reserve tank box the game draws when there is none: its picture name and where it stands on the page picture"""
+    e=data('pause/pause.json')['equipment']; q=e['reserve']['absent']; return q['picture'],(q['x']-e['base']['x'],q['y']-e['base']['y'])
+def frames(n):
+    """the game's own page as it looks without a reserve tank, black made see-through: its frames, title bars and lines"""
+    i=game(n).copy(); r,(x,y)=reserve(); i.alpha_composite(game(r).crop((max(0,-x),max(0,-y),game(r).width,game(r).height)),(max(0,x),max(0,y))); return see(i)
 def fit(i,c):
     """a picture that was just put in: its real size when that nearly fits, else as big as fits; in the middle"""
     if c.get('asset') and c.get('scale') is None:
@@ -59,7 +74,11 @@ def tidy(m):
     m=m if isinstance(m,dict) else {}; o={'parts':{},'moves':{}}
     for i,c in (m.get('parts') or {}).items():
         if i not in PARTS or not isinstance(c,dict): continue
-        c=fit(i,{k:c[k] for k in('asset','crop','x','y','scale','keep','clear','nowords','hide') if c.get(k) is not None and c[k] is not False})
+        c={k:c[k] for k in('asset','crop','x','y','scale','keep','clear','dark','frames','reserve','nowords','hide') if c.get(k) is not None and c[k] is not False}
+        if 'dark' in c: c['dark']=int(num(c['dark'],0,90))
+        if not c.get('dark'): c.pop('dark',None)
+        if i!='base': c.pop('frames',None); c.pop('reserve',None)
+        c=fit(i,c)
         if c: o['parts'][i]=c
     for g,v in (m.get('moves') or {}).items():
         if g in MOVES and isinstance(v,list) and len(v)==2 and any(v): o['moves'][g]=[int(num(v[0],-256,256)),int(num(v[1],-224,224))]
@@ -72,9 +91,14 @@ def picture(i,n,m):
     a=art(c); z=num(c.get('scale'),.02,16,1); s=(max(1,min(4096,round(a.width*z))),max(1,min(4096,round(a.height*z))))
     if s!=a.size: a=a.resize(s,Image.NEAREST if z>=1 else Image.BOX)
     o=Image.new('RGBA',g.size); o.paste(a,(int(num(c.get('x'),-4096,4096)),int(num(c.get('y'),-4096,4096))))
+    if i=='base' and c.get('frames'): o.alpha_composite(frames(n))       # the game's list frames on top of the own picture
     if i=='base': o.paste((0,0,0,0),(0,200,256,256))          # it is drawn over the buttons, so it stops above them
     if c.get('keep'): u=g.copy(); u.alpha_composite(o); o=u
     return o
+def box(m):
+    """the reserve tank box as the mod has it, None when it stays the game's own"""
+    c=m['parts'].get('base') or {}
+    return see(game(reserve()[0])) if c.get('asset') and c.get('reserve') and not c.get('hide') else None
 def places(m):
     """pause.json as the mod changes it, whole; and only the changed values"""
     d=copy.deepcopy(data('pause/pause.json')); e=d['equipment']; no={i for i,c in m['parts'].items() if (c.get('nowords') or c.get('hide')) and i in WORDS}; ch={}
@@ -102,14 +126,15 @@ def places(m):
     return d,ch
 @lru_cache(None)
 def font(f): l=data(f); return ImageFont.truetype(A+l['font'],l['size']),'#'+l['colours'][-1]
-def draw(s,m):
-    """the screen as the game shows it, and where each part stands: {id:[[x,y,w,h]]}"""
+def draw(s,m,marks=None):
+    """the screen as the game shows it, and where each part stands: {id:[[x,y,w,h]]}. marks, a dict, gets the words drawn on each part as (text, mask), for checks"""
     o=Image.new('RGBA',(W,H),'black'); boxes={}; mv={}; T=data('languages/english.json'); own={n:i for i in PARTS for n in paths(i)}
-    def put(q,pic=None,words=None,at=None):
-        x,y=at or (q['x'],q['y']); n=pic or q['picture']; i=picture(own[n],n,m) if n in own else game(n); X,Y=x+OX,y+OY; o.alpha_composite(i.crop((max(0,-X),max(0,-Y),i.width,i.height)),(max(0,X),max(0,Y)))
+    def put(q,pic=None,words=None,at=None,img=None):
+        x,y=at or (q['x'],q['y']); n=pic or q['picture']; i=img if img is not None else picture(own[n],n,m) if n in own else game(n); X,Y=x+OX,y+OY; o.alpha_composite(i.crop((max(0,-X),max(0,-Y),i.width,i.height)),(max(0,X),max(0,Y)))
         if n in own: boxes.setdefault(own[n],[]).append([X,Y,i.width,i.height])
         for w in (q.get('words') if words is None else words) or []:
             f,c=font(w['lettering']); k=Image.new('L',o.size); r=ImageDraw.Draw(k); r.fontmode='1'; r.text((X+w['x'],Y+w['y']),T.get(w['words'],''),font=f,fill=255); o.paste(c,(0,0),k)
+            if marks is not None and n in own: marks.setdefault(own[n],[]).append((T.get(w['words'],''),k))
         return [X,Y,i.width,i.height]
     if s=='title':
         t=data('menus/title.json'); put({'picture':t['floor'],**t['floor_corner']}); b=t['baby']; put({'picture':b['timeline']['steps'][0]['picture'],'x':b['x'],'y':b['y']}); l=t['opening']['logo']; put(l)
@@ -119,7 +144,7 @@ def draw(s,m):
     for k,b in d['buttons'].items():
         lit=k=='exit' or k==('map' if s=='status' else 'samus'); put(b,b['lit'] if lit else b['dim'],b['lit_words'] if lit else [])
     if s=='map': return o,boxes,mv
-    put(e['base']); put(e['reserve']['absent'])
+    put(e['base']); put(e['reserve']['absent'],img=box(m))
     for n,(k,c) in enumerate(e['controls'].items()):
         off=k in('plasma_beam','screw_attack'); mv.setdefault(group(k,c),[]).append(put(c,c['off' if off else 'on'],c['off_words' if off else 'on_words']))
     mv['body']=[put(e['wireframes']['varia'])]
@@ -134,6 +159,8 @@ def build(p,O,w):
     for i,c in m['parts'].items():
         if not c.get('asset') and not c.get('hide'): continue
         for f in paths(i): os.makedirs(os.path.dirname(O+f),exist_ok=True); picture(i,f,m).save(O+f); n+=1
+    b=box(m)
+    if b is not None: f=reserve()[0]; os.makedirs(os.path.dirname(O+f),exist_ok=True); b.save(O+f); n+=1
     ch=places(m)[1]
     if ch: w('pause/pause.json',ch)
     f=m['parts'].get('floor') or {}
