@@ -1,4 +1,4 @@
-"""The room editor: py -3.12 editor.py  -> http://localhost:8778 (only reachable from this PC)
+"""The room editor: py -3.12 editor.py  -> http://127.0.0.1:8778 (only reachable from this PC; when another program has 8778 it takes the next free port and says so)
 Pieces are taken from the room pictures in pulled/, projects are saved in editor/projects, a mod is made in mods/."""
 import unicodedata
 import base64,http.server,json,os,re,sys,glob,subprocess,threading,io,time,zipfile,shutil,webbrowser
@@ -330,6 +330,7 @@ class H(http.server.BaseHTTPRequestHandler):
         if not s.ok(): return s.out({},c=403)
         u=urlparse(s.path); q={k:v[0] for k,v in parse_qs(u.query).items()}; p=unquote(u.path)
         try:
+            if p=='/hello': return s.out(HELLO)          # how a second start knows the editor itself is on this port, and not another program
             if p=='/': return s.out(open(HERE+'page.html','rb').read(),'text/html; charset=utf-8')
             if p=='/rooms': return s.out(rooms())
             if p=='/backs': return s.out(backs())
@@ -368,15 +369,55 @@ class H(http.server.BaseHTTPRequestHandler):
                 return s.out(r)
         except Exception as e: log('ERROR',a,repr(e)); return s.out({'ok':False,'errors':[f'Something went wrong: {e}'],'warnings':[]})
         s.out({},c=404)
-def window():
+HELLO={'app':'room-editor','root':ROOT}
+def window(port):
     ed=[e for e in (r'C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe',r'C:\Program Files\Microsoft\Edge\Application\msedge.exe') if os.path.exists(e)]
-    subprocess.Popen([ed[0],f'--app=http://localhost:{PORT}/','--window-size=1700,950']) if ed else webbrowser.open(f'http://localhost:{PORT}/')
+    u=f'http://127.0.0.1:{port}/'          # 127.0.0.1, not localhost: localhost can lead to another program that listens on ::1 at the same port
+    subprocess.Popen([ed[0],f'--app={u}','--window-size=1700,950']) if ed else webbrowser.open(u)
+def answers(port):
+    """'free', 'editor' (this room editor runs there) or 'other' (another program has the port)"""
+    import socket,urllib.request
+    used=False
+    for fam,host in ((socket.AF_INET,'127.0.0.1'),(socket.AF_INET6,'::1')):
+        try:
+            with socket.socket(fam) as q: q.settimeout(1); used|=q.connect_ex((host,port))==0
+        except OSError: pass
+    if not used: return 'free'
+    try:
+        o=urllib.request.build_opener(urllib.request.ProxyHandler({}))          # straight to this PC, never through a proxy
+        d=json.loads(o.open(f'http://127.0.0.1:{port}/hello',timeout=2).read(2000))
+        if d.get('app')=='room-editor' and d.get('root')==ROOT: return 'editor'
+    except Exception: pass
+    try:          # a room editor from before /hello was there: its page has this title
+        if b'<title>Room editor</title>' in o.open(f'http://127.0.0.1:{port}/',timeout=2).read(400): return 'editor'
+    except Exception: pass
+    return 'other'
+def listener(text,port):
+    """the process id that listens on the port, from the text of netstat -ano"""
+    for l in text.splitlines():
+        c=l.split()
+        if len(c)>=5 and c[0].upper().startswith('TCP') and c[1].endswith(f':{port}') and c[3].upper()=='LISTENING' and c[4].isdigit(): return int(c[4])
+def owner(port):
+    """which program has the port, in words; Windows only, elsewhere it cannot say"""
+    try:
+        n=listener(subprocess.run(['netstat','-ano'],capture_output=True,text=True,timeout=10).stdout,port)
+        if n is None: return 'another program'
+        t=subprocess.run(['tasklist','/fi',f'PID eq {n}','/fo','csv','/nh'],capture_output=True,text=True,timeout=10).stdout.strip()
+        name=t.split('","')[0].strip('"') if t.startswith('"') else ''
+        return f'{name} (process {n})' if name else f'process {n}'
+    except Exception: return 'another program'
 if __name__=='__main__':
-    import socket
-    with socket.socket() as q:
-        if q.connect_ex(('127.0.0.1',PORT))==0:      # already running: only show its window
-            if '--open' in sys.argv: window()
+    port=PORT
+    for port in range(PORT,PORT+20):
+        a=answers(port)
+        if a=='editor':          # already running: only show its window
+            print(f'The room editor already runs on http://127.0.0.1:{port}',flush=True)
+            if '--open' in sys.argv: window(port)
             sys.exit()
-    v=S(('127.0.0.1',PORT),H); print(f'Room editor on http://localhost:{PORT}  (close this window to stop it)',flush=True); log('start',PORT)
-    if '--open' in sys.argv: window()
+        if a=='free': break
+        w=owner(port); print(f'Port {port} is used by {w}, not by the room editor. Trying {port+1}.',flush=True); log('port taken',port,w)
+    else:
+        print(f'Ports {PORT} to {PORT+19} are all used by other programs, the editor cannot start.',flush=True); log('no free port'); sys.exit(1)
+    v=S(('127.0.0.1',port),H); print(f'Room editor on http://127.0.0.1:{port}  (close this window to stop it)',flush=True); log('start',port)
+    if '--open' in sys.argv: window(port)
     v.serve_forever()

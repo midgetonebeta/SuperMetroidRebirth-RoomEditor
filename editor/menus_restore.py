@@ -4,15 +4,23 @@ Close the Room Editor first: an open editor page would save over it. The project
 projects/backup_MMDD_HHMM_before_menus_restore/ first. It stops, and changes nothing, when the project already has a different Menus setting.
 It prints RESTORED only after reading the file back and finding the Menus setting in place and everything else the same.
 --root DIR stands in for R:/GameDev/SuperMetroidRebirth/ (for tests)."""
-import argparse,json,os,shutil,socket,sys,time
+import argparse,json,os,shutil,sys,time
 ap=argparse.ArgumentParser(); ap.add_argument('project'); ap.add_argument('older'); ap.add_argument('--root'); ap.add_argument('--port',type=int,default=8778); a=ap.parse_args()
 ROOT=a.root.replace('\\','/').rstrip('/')+'/' if a.root else 'R:/GameDev/SuperMetroidRebirth/'; PRJ=ROOT+'editor/projects/'; F=PRJ+a.project+'.json'
 def stop(t): print('STOPPED, nothing changed: '+t); sys.exit(1)
 def has(m): return isinstance(m,dict) and any(m.get(k) for k in('parts','moves'))
 def what(m): return ', '.join(sorted((m.get('parts') or {}).keys())+[f'moved {k}' for k in (m.get('moves') or {})]) or 'nothing'
-try:
-    with socket.create_connection(('127.0.0.1',a.port),timeout=1): stop(f'the Room Editor is running (port {a.port}). Close its window, then run this again.')
-except OSError: pass
+import urllib.request
+def editor_on(p):
+    """True when the room editor answers on port p (another program on that port is no editor)"""
+    o=urllib.request.build_opener(urllib.request.ProxyHandler({}))
+    for u,k in ((f'http://127.0.0.1:{p}/hello',b'"room-editor"'),(f'http://127.0.0.1:{p}/',b'<title>Room editor</title>')):
+        try:
+            if k in o.open(u,timeout=1).read(400): return True
+        except Exception: pass
+    return False
+for p in range(a.port,a.port+20):          # the editor takes the next free port when another program has 8778
+    if editor_on(p): stop(f'the Room Editor is running (port {p}). Close its window, then run this again.')
 if not os.path.exists(F): stop(f'{F} is not there.')
 try: old=json.load(open(a.older,encoding='utf8'))
 except (OSError,ValueError) as e: stop(f'could not read {a.older}: {e}')
