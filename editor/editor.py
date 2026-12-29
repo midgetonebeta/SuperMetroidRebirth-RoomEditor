@@ -361,13 +361,15 @@ class H(http.server.BaseHTTPRequestHandler):
             if a[0]=='delete' and a[1] in('backgrounds','doors','blocks'): return s.out(drop(a[1],b.get('name')))
             if a[0]=='screen' and a[1] in screens.SCREENS: return s.out(screens.show(a[1],b))
             if a[0]=='save': save(a[1],b); eyes(a[1]); return s.out({'ok':True})
-            if a[0]=='build': save(a[1],b); return s.out(build(a[1],b))
-            if a[0]=='play':
+            if a[0] in('build','play'):
+              with ONE:          # one at a time: two presses at once deleted each other's files, and the game got half a mod (2026-12-29)
+                if GAME and GAME[-1].poll() is None: return s.out({'ok':False,'errors':['The game is already open. Close it first, then press the button again.'],'warnings':[]})
                 save(a[1],b); r=build(a[1],b)
-                if r['ok']: saves_to_start(a[1]); subprocess.Popen([ROOT+'game/SuperMetroidRebirth.exe','--mod='+r['folder'][:-1].replace('/','\\')],cwd=ROOT+'game'); log('play',a[1])
+                if a[0]=='play' and r['ok']: saves_to_start(a[1]); GAME[:]=[subprocess.Popen([ROOT+'game/SuperMetroidRebirth.exe','--mod='+r['folder'][:-1].replace('/','\\')],cwd=ROOT+'game')]; log('play',a[1])
                 return s.out(r)
         except Exception as e: log('ERROR',a,repr(e)); return s.out({'ok':False,'errors':[f'Something went wrong: {e}'],'warnings':[]})
         s.out({},c=404)
+ONE=threading.Lock(); GAME=[]          # GAME: the game this editor started last
 def window():
     ed=[e for e in (r'C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe',r'C:\Program Files\Microsoft\Edge\Application\msedge.exe') if os.path.exists(e)]
     subprocess.Popen([ed[0],f'--app=http://localhost:{PORT}/','--window-size=1700,950']) if ed else webbrowser.open(f'http://localhost:{PORT}/')

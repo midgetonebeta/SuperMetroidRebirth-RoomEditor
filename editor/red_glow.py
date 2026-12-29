@@ -60,7 +60,7 @@ def make(out=OUT):
     shutil.rmtree(out,ignore_errors=True); os.makedirs(out); info={'frames':FRAMES,'hold':HOLD}
     save=lambda o,f: Image.fromarray(o.clip(0,255).round().astype('uint8')).save(out+f)
     if GAMEOVER:
-        i=Image.open(UI+'game_over_screen_red.png').convert('RGBA'); a=np.asarray(small(cut(i,(0,60,i.width,250)),OVER_WIDTH)); b=np.asarray(small(cut(i,(0,360,i.width,470)),PRESS_WIDTH)); room=cover('broken_tank_room.png'); A=art(OVERART)
+        i=Image.open(UI+'game_over_screen_red.png').convert('RGBA'); a=np.asarray(small(cut(i,(0,60,i.width,250)),OVER_WIDTH)); b=np.asarray(small(cut(i,(0,360,i.width,470)),PRESS_WIDTH)); room=cover('broken_tank_room_empty.png'); A=art(OVERART)
         for k in range(FRAMES):
             o=room.copy(); play(o,A,k)
             for x in(210,1162): lamp(o,x,224,150,.45+.95*wave(k,3))
@@ -68,7 +68,7 @@ def make(out=OUT):
             on(o,lit(a,k),213-OVER_WIDTH//2,OVER_TOP+8); on(o,lit(b,k,(OVER_WIDTH-PRESS_WIDTH)//2,OVER_WIDTH),213-PRESS_WIDTH//2,PRESS_TOP+8); save(o,f'over_{k:02d}.png')
         info['over']={'baby':ROWS}
     if TITLE:
-        i=np.asarray(small(cut(Image.open(UI+'title_logo.png').convert('RGBA'),(0,0,1151,462)),LOGO_WIDTH)); Image.fromarray(i).save(out+'logo.png'); Image.fromarray((reds(i)*255).round().astype('uint8')).save(out+'logo_red.png'); room=cover('lab_console_room.png'); save(room,'room.png'); A=art(TITLEART)
+        i=np.asarray(small(cut(Image.open(UI+'title_logo.png').convert('RGBA'),(0,0,1151,462)),LOGO_WIDTH)); Image.fromarray(i).save(out+'logo.png'); Image.fromarray((reds(i)*255).round().astype('uint8')).save(out+'logo_red.png'); room=cover('lab_console_room_empty.png'); save(room,'room.png'); A=art(TITLEART)
         tank=[np.asarray(Image.open(os.path.join(UI,'..','sprites','lab',f'metroid_tank_{n+1}.png')).convert('RGBa').resize((round(213*TANK/374),TANK),Image.LANCZOS).convert('RGBA')) for n in range(6)]
         for k in range(FRAMES):
             o=room.copy(); play(o,A[:2],k)

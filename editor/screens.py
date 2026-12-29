@@ -148,6 +148,10 @@ def arrows(m):
             r=a['arrows'][way]; i=game(r['pictures'][s]); i=i.transpose(Image.ROTATE_180) if way=='down' else i; T=b['y']+w['y']; p=Image.new('RGBA',(256,r['y']+i.height-T)); p.paste(t,(w['x'],0)); p.alpha_composite(i,(r['x'],r['y']-T)); o[way].append(p.transpose(Image.ROTATE_180) if way=='down' else p)
     return o
 REDS=look.PUL+'custom/menus/red_glow/'; FAR=4000; KEEP=.5; LIGHT=1.55; FLOOR=2.2
+def lights():
+    """are LIGHTS switched on in the game's settings? With them off the title shows the pictures as they are (measured in the game, 2026-12-29); with them on, brighter and lit by the lab's own lights"""
+    try: return str(json.load(open(look.PUL+'../game/options.json',encoding='utf8'))['Settings'].get('DisplaySettings:Lights','true')).lower()!='false'
+    except (OSError,ValueError,KeyError,AttributeError): return True
 def red(m):
     """what red_glow.py made (the red letters of the title logo and of Game Over), used together with the moving Status screen. The title's only while its logo and its baby are not changed in the Menus tab"""
     if not os.path.exists(REDS+'glow.json') or not glow(m): return {}
@@ -166,12 +170,13 @@ def redfiles(m):
         for k in range(n): F[f'menus/game_over/room_editor_over_{k:02d}.png']=im(f'over_{k:02d}.png')
         c=d['timelines']['baby']; G={'places':{'baby':{'x':x,'y':y}},'timelines':{'egg':{'steps':[{'picture':f'menus/game_over/room_editor_over_{k:02d}.png','updates':h} for k in range(n)],'loops_to':0,'offset':{'x':-OX-x,'y':-OY-y}},'baby':{**c,'steps':[{**s,'picture':'menus/game_over/room_editor_none.png'} for s in c['steps']]}}}
     if 'title' in g:
+        LIT,FLO=(LIGHT,FLOOR) if lights() else (1,1)
         d=data('menus/title.json'); q=g['title']; b=d['baby']; S=b['timeline']['steps']; logo=im('logo.png'); mask=Image.open(REDS+'logo_red.png').convert('L'); al=logo.getchannel('A')
         s=logo.copy(); s.putalpha(ImageChops.multiply(al,mask.point(lambda v:round(255-v*(1-KEEP))))); t=Image.new('RGBA',(logo.width,FAR+q['y']+logo.height)); t.paste(s,(0,FAR+q['y'])); F['menus/title/room_editor_logo.png']=t; T['opening']={'logo':{'x':q['x'],'y':-FAR,'picture':'menus/title/room_editor_logo.png'}}
         # The floor is lit by the game's own lights, which leave most of it nearly black (TitleEntranceLight), so it gets a brighter copy, for the opening. The title at rest shows the room on the baby's pictures, which those lights do not reach.
-        e=data('menus/title.json')['floor_corner']; f=game(d['floor']).copy(); f.paste(im('room.png').point(lambda v:min(255,round(v*FLOOR))),(-e['x']-OX,-e['y']-OY)); F['menus/title/room_editor_floor.png']=f; T['floor']='menus/title/room_editor_floor.png'; T['screens']=[]
+        e=data('menus/title.json')['floor_corner']; f=game(d['floor']).copy(); f.paste(im('room.png').point(lambda v:min(255,round(v*FLO))),(-e['x']-OX,-e['y']-OY)); F['menus/title/room_editor_floor.png']=f; T['floor']='menus/title/room_editor_floor.png'; T['screens']=[]
         over=Image.new('RGBA',(W,H)); over.paste(s,(q['x']+OX,q['y']+OY)); oa=np.asarray(over).astype(float); a=oa[...,3:]/255
-        for k in range(n): v=np.asarray(im(f'title_{k:02d}.png').convert('RGB')).astype(float); F[f'menus/title/room_editor_title_{k:02d}.png']=Image.fromarray(((v-oa[...,:3]*a)/np.maximum(1-a,.05)/LIGHT).clip(0,255).round().astype('uint8')).convert('RGBA')          # what must lie under the half see-through logo to give the wanted picture. LIGHT: at rest the game shows the baby about this much brighter (TitleMode.ShowLit)
+        for k in range(n): v=np.asarray(im(f'title_{k:02d}.png').convert('RGB')).astype(float); F[f'menus/title/room_editor_title_{k:02d}.png']=Image.fromarray((np.where(a>.6,v,(v-oa[...,:3]*a)/np.maximum(1-a,.05))/LIT).clip(0,255).round().astype('uint8')).convert('RGBA')          # what must lie under the half see-through logo to give the wanted picture, and the logo itself where the logo hides it: while the opening zooms out, the logo is seen only here. LIGHT: at rest the game shows the baby about this much brighter (TitleMode.ShowLit)
         cry=next(i for i,c in enumerate(S) if c.get('cues')); new=[]; u=0
         for i in[*range(cry+1,len(S)),*range(cry+1)]:
             c=S[i]
@@ -185,7 +190,14 @@ def redfiles(m):
             if new[-1]['picture']==p: new[-1]['updates']+=1
             else: new.append({'picture':p,'updates':1,'offset':{'x':-OX-b['x'],'y':-OY-b['y']}})
             u+=1
-        T['baby']={'timeline':{**b['timeline'],'steps':[*(dict(c) for c in S[:cry+1]),*new],'loops_to':cry+1}}
+        # The steps up to the first cry had the game's own small baby in front of the desk (Antonio saw it). With the lights off they show the room too; with them on nothing, so that the lit opening is seen.
+        F['menus/title/room_editor_none.png']=Image.new('RGBA',(16,16)); first=[]; u=0
+        for c in S[:cry+1]:
+            for j in range(c['updates']):
+                p='menus/title/room_editor_none.png' if LIT!=1 else f'menus/title/room_editor_title_{(u//h-sum(s["updates"] for s in S[:cry+1])//h)%n:02d}.png'; cue=c.get('cues') if j==0 else None; u+=1
+                if first and first[-1]['picture']==p and not cue: first[-1]['updates']+=1
+                else: first.append({'picture':p,'updates':1,'offset':{'x':-OX-b['x'],'y':-OY-b['y']},**({'cues':cue} if cue else {})})
+        T['baby']={'timeline':{**b['timeline'],'steps':[*first,*new],'loops_to':len(first)}}
     return F,T,G,L
 def places(m):
     """pause.json as the mod changes it, whole; and only the changed values"""
