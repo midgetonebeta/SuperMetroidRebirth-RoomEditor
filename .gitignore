@@ -31,3 +31,4 @@
 !/docs/pictures/
 /docs/pictures/*
 !/docs/pictures/*.png
+/editor/image_editors.json

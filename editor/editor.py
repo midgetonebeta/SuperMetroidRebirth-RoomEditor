@@ -133,6 +133,32 @@ def stats(q):
         o['drops']=a; o['out_of']=dr.get('out_of',255)
     o['words']=' '.join(f'{k} {k.replace("_"," ")} {v}' for k,v in d.items() if isinstance(v,(int,float,str)) and not isinstance(v,bool))+' '+' '.join(f'drops {n}' for n,_ in o.get('drops',[]))
     _st[q]=o; return o
+IMGED=HERE+'image_editors.json'; IMGEDS={'photoshop':'Photoshop','aseprite':'Aseprite'}      # the .exe of each, as Antonio picked it: only on this PC, kept out of git
+def imged(): return json.load(open(IMGED,encoding='utf8')) if os.path.exists(IMGED) else {}
+def pick_imged(k):
+    """a Windows file box to find the .exe of the image editor; the path is kept in image_editors.json"""
+    c=("Add-Type -AssemblyName System.Windows.Forms; $d=New-Object System.Windows.Forms.OpenFileDialog; $d.Title='Where is %s? Pick its .exe'; "
+       "$d.Filter='Programs (*.exe)|*.exe'; $d.InitialDirectory='C:\\Program Files'; $f=New-Object System.Windows.Forms.Form -Property @{TopMost=$true}; "
+       "if($d.ShowDialog($f) -eq 'OK'){$d.FileName}")%IMGEDS[k]
+    f=subprocess.run(['powershell','-NoProfile','-STA','-Command',c],capture_output=True,text=True).stdout.strip()
+    if not f: return {'ok':False,'error':'Nothing picked.'}
+    if not(f.lower().endswith('.exe') and os.path.isfile(f)): return {'ok':False,'error':'That is not a program (.exe).'}
+    with LOCK: o=imged(); o[k]=f; open(IMGED,'w',encoding='utf8').write(json.dumps(o,indent=1))
+    log('image editor',k,f); return {'ok':True,'path':f}
+def edit_in(k,a):
+    """opens a picture of pulled/ in Photoshop or Aseprite; a copy of it as it was goes to pulled/custom/older/edited first, once a day"""
+    e=imged().get(k)
+    if not e or not os.path.isfile(e): return {'ok':False,'pick':True,'error':f'{IMGEDS[k]} is not linked yet. Press Select editor and pick its .exe.'}
+    f=look.asset_file(str(a)); o=MY+'older/edited/'; os.makedirs(o,exist_ok=True)
+    b=o+os.path.relpath(f,PUL).replace('\\','__').replace('/','__')[:-4]+time.strftime('_%Y%m%d')+'.png'
+    if not os.path.exists(b): shutil.copy2(f,b)
+    subprocess.Popen([e,f]); log('edit in',k,f); return {'ok':True,'file':f,'time':os.path.getmtime(f)}
+def changed_at(a):
+    """when the picture file was last saved; a newer time empties the editor's own picture store"""
+    t=os.path.getmtime(look.asset_file(str(a)))
+    if _seen_at.get(a,t)!=t: look.asset.cache_clear(); look.toned.cache_clear()
+    _seen_at[a]=t; return {'time':t}
+_seen_at={}
 def thing_png(p):
     e=pictures()[p]; im=Image.open(f"{ROOT}game/assets/pictures/{e['id'][:2]}/{e['id']}.png").convert('RGBA'); w,h=e['size']; t=e['turn']&3
     im=im.crop((0,0,w,h))
@@ -359,7 +385,9 @@ class H(http.server.BaseHTTPRequestHandler):
             m=re.match(r'^/report/([a-z0-9_]{1,40})$',p)
             if m and load(m[1]): t,b=look.look(m[1]); return s.out({'wrong':b,'text':t})
             if p=='/catalog': return s.out({'things':[{**c,'stats':stats(c['def'])} for c in catalog()],'music':MUSIC})
-            if p=='/thing.png': return s.out(thing_png(q['p']),'image/png',cache=True)
+            if p=='/image_editors': return s.out({k:imged().get(k) for k in IMGEDS})
+            if p=='/changed_at': return s.out(changed_at(q['a']))
+            if p=='/thing.png':return s.out(thing_png(q['p']),'image/png',cache=True)
             if p=='/launcher.png': return s.out(open(ROOT+'mods/zm-test/objects/zm_launcher/idle_1.png','rb').read(),'image/png',cache=True)
             if p=='/samus.png': return s.out(open(glob.glob(PUL+'zero_mission/samus/power_suit/*right_standing_00.png')[0],'rb').read(),'image/png',cache=True)
             if p=='/projects': return s.out(sorted(os.path.basename(f)[:-5] for f in glob.glob(PRJ+'*.json')))
@@ -379,7 +407,9 @@ class H(http.server.BaseHTTPRequestHandler):
             if a[0]=='import' and a[1] in KINDS: return s.out(bring(a[1],b))
             if a[0]=='delete' and a[1] in('backgrounds','doors','blocks'): return s.out(drop(a[1],b.get('name')))
             if a[0]=='screen' and a[1] in screens.SCREENS: return s.out(screens.show(a[1],b))
-            if a[0]=='save': save(a[1],b); eyes(a[1]); return s.out({'ok':True})
+            if a[0]=='pick_editor' and a[1] in IMGEDS: return s.out(pick_imged(a[1]))
+            if a[0]=='edit_in' and a[1] in IMGEDS: return s.out(edit_in(a[1],b.get('asset')))
+            if a[0]=='save':save(a[1],b); eyes(a[1]); return s.out({'ok':True})
             if a[0] in('build','play'):
               with ONE:          # one at a time: two presses at once deleted each other's files, and the game got half a mod (2026-12-29)
                 if GAME and GAME[-1].poll() is None: return s.out({'ok':False,'errors':['The game is already open. Close it first, then press the button again.'],'warnings':[]})
