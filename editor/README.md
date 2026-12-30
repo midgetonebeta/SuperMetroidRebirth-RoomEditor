@@ -18,7 +18,7 @@ Needs: Python 3.12 with Pillow, the game unpacked in `game/`, and the pulled art
 
 ## The window
 
-- **Menu row**: File, Edit, View, Room, Tools, Help. Every command is also in a menu, with its key. View shows `on` / `off` next to each toggle.
+- **Menu row**: File, Edit, View, Room, Tools, Help. Every command is also in a menu, with its key. View shows `on` / `off` next to each toggle. Help has the keys, the GitHub page and this README on GitHub (the private repo: sign in to GitHub in the browser first).
 - **Top bar**: Undo, Redo, Project, New project, Room (jump to any of your rooms), the Find box, then **Play test**, **Make mod** and **Save**.
 - **Left dock**
   - **World map**: a small map of your rooms. Click a room to open it. **Pop out** (or M) opens it big.
