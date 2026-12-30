@@ -1,4 +1,4 @@
-"""The room editor: py -3.12 editor.py  -> http://127.0.0.1:8778 (only reachable from this PC; when another program has 8778 it takes the next free port and says so)
+"""Metroid Command Center, the room editor: py -3.12 editor.py  -> http://127.0.0.1:8778 (only reachable from this PC; when another program has 8778 it takes the next free port and says so)
 Pieces are taken from the room pictures in pulled/, projects are saved in editor/projects, a mod is made in mods/."""
 import unicodedata
 import base64,http.server,json,os,re,sys,glob,subprocess,threading,io,time,zipfile,shutil,webbrowser
@@ -159,6 +159,10 @@ def changed_at(a):
     if _seen_at.get(a,t)!=t: look.asset.cache_clear(); look.toned.cache_clear()
     _seen_at[a]=t; return {'time':t}
 _seen_at={}
+def branch():
+    """the git branch the editor's code is on, for the status bar"""
+    try: return subprocess.run(['git','-C',ROOT,'rev-parse','--abbrev-ref','HEAD'],capture_output=True,text=True,timeout=5).stdout.strip()
+    except Exception: return ''
 def thing_png(p):
     e=pictures()[p]; im=Image.open(f"{ROOT}game/assets/pictures/{e['id'][:2]}/{e['id']}.png").convert('RGBA'); w,h=e['size']; t=e['turn']&3
     im=im.crop((0,0,w,h))
@@ -385,6 +389,9 @@ class H(http.server.BaseHTTPRequestHandler):
             m=re.match(r'^/report/([a-z0-9_]{1,40})$',p)
             if m and load(m[1]): t,b=look.look(m[1]); return s.out({'wrong':b,'text':t})
             if p=='/catalog': return s.out({'things':[{**c,'stats':stats(c['def'])} for c in catalog()],'music':MUSIC})
+            if p=='/info': return s.out({'branch':branch(),'name':'Metroid Command Center'})
+            m=re.match(r'^/problems/([a-z0-9_]{1,40})$',p)
+            if m: pr=load(m[1]); E,W=check(pr) if pr else ([],[]); return s.out({'errors':E,'warnings':W})
             if p=='/image_editors': return s.out({k:imged().get(k) for k in IMGEDS})
             if p=='/changed_at': return s.out(changed_at(q['a']))
             if p=='/thing.png':return s.out(thing_png(q['p']),'image/png',cache=True)
@@ -439,7 +446,8 @@ def answers(port):
         if d.get('app')=='room-editor' and d.get('root')==ROOT: return 'editor'
     except Exception: pass
     try:          # a room editor from before /hello was there: its page has this title
-        if b'<title>Room editor</title>' in o.open(f'http://127.0.0.1:{port}/',timeout=2).read(400): return 'editor'
+        t=o.open(f'http://127.0.0.1:{port}/',timeout=2).read(400)
+        if b'<title>Room editor</title>' in t or b'<title>Metroid Command Center</title>' in t: return 'editor'
     except Exception: pass
     return 'other'
 def listener(text,port):
@@ -477,6 +485,6 @@ if __name__=='__main__':
         w=owner(port); print(f'Port {port} is used by {w}, not by the room editor. Trying {port+1}.',flush=True); log('port taken',port,w)
     else:
         print(f'Ports {PORT} to {PORT+19} are all used by other programs, the editor cannot start.',flush=True); log('no free port'); sys.exit(1)
-    v=S(('127.0.0.1',port),H); print(f'Room editor on http://127.0.0.1:{port}  (close this window to stop it)',flush=True); log('start',port)
+    v=S(('127.0.0.1',port),H); print(f'Metroid Command Center on http://127.0.0.1:{port}  (close this window to stop it)',flush=True); log('start',port)
     if '--open' in sys.argv: window(port)
     v.serve_forever()

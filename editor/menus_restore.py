@@ -14,7 +14,7 @@ import urllib.request
 def editor_on(p):
     """True when the room editor answers on port p (another program on that port is no editor)"""
     o=urllib.request.build_opener(urllib.request.ProxyHandler({}))
-    for u,k in ((f'http://127.0.0.1:{p}/hello',b'"room-editor"'),(f'http://127.0.0.1:{p}/',b'<title>Room editor</title>')):
+    for u,k in ((f'http://127.0.0.1:{p}/hello',b'"room-editor"'),(f'http://127.0.0.1:{p}/',b'<title>Room editor</title>'),(f'http://127.0.0.1:{p}/',b'<title>Metroid Command Center</title>')):
         try:
             if k in o.open(u,timeout=1).read(400): return True
         except Exception: pass
