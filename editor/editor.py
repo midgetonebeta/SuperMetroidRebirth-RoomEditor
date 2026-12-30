@@ -115,6 +115,24 @@ def catalog():
         n=q.split('/')[1][:-5]; k=[p for p in P if p.startswith(q[:-5]+'/') or p.startswith(q[:-5]+'_') or p.startswith(q[:-5]+'.')] or [p for p in P if p.startswith(q.split('/')[0]+'/') and '/'+n in p]
         o.append({'def':q,'name':n.replace('_',' '),'extra':s,'pic':k[0] if k else None,'size':P[k[0]]['size'] if k else [16,16]})
     json.dump(o,open(c,'w'),indent=1); return o
+_st={}
+def stats(q):
+    """what the game's own file of an enemy or item says: health, contact damage, what it drops, and every plain value as words for the search"""
+    if q in _st: return _st[q]
+    o={}
+    try: d=json.load(open(ROOT+'game/assets/'+q,encoding='utf8'))
+    except (OSError,ValueError): d={}
+    for k in('health','contact_damage','death_drops'):
+        if isinstance(d.get(k),(int,float)): o[k]=d[k]
+    dr=d.get('drops')
+    if isinstance(dr,dict):
+        a=[['nothing',dr['nothing']]] if isinstance(dr.get('nothing'),(int,float)) else []
+        for g in('minor','major'):
+            for f,n in (dr.get(g) or {}).items():
+                if isinstance(n,(int,float)) and n: a.append([f.split('/')[-1][:-5].replace('_',' '),n])
+        o['drops']=a; o['out_of']=dr.get('out_of',255)
+    o['words']=' '.join(f'{k} {k.replace("_"," ")} {v}' for k,v in d.items() if isinstance(v,(int,float,str)) and not isinstance(v,bool))+' '+' '.join(f'drops {n}' for n,_ in o.get('drops',[]))
+    _st[q]=o; return o
 def thing_png(p):
     e=pictures()[p]; im=Image.open(f"{ROOT}game/assets/pictures/{e['id'][:2]}/{e['id']}.png").convert('RGBA'); w,h=e['size']; t=e['turn']&3
     im=im.crop((0,0,w,h))
@@ -340,7 +358,7 @@ class H(http.server.BaseHTTPRequestHandler):
             if p.startswith('/asset/') and p.endswith('.png'): return s.out(open(look.asset_file(p[7:-4]),'rb').read(),'image/png',cache=not p.startswith('/asset/custom/'))
             m=re.match(r'^/report/([a-z0-9_]{1,40})$',p)
             if m and load(m[1]): t,b=look.look(m[1]); return s.out({'wrong':b,'text':t})
-            if p=='/catalog': return s.out({'things':catalog(),'music':MUSIC})
+            if p=='/catalog': return s.out({'things':[{**c,'stats':stats(c['def'])} for c in catalog()],'music':MUSIC})
             if p=='/thing.png': return s.out(thing_png(q['p']),'image/png',cache=True)
             if p=='/launcher.png': return s.out(open(ROOT+'mods/zm-test/objects/zm_launcher/idle_1.png','rb').read(),'image/png',cache=True)
             if p=='/samus.png': return s.out(open(glob.glob(PUL+'zero_mission/samus/power_suit/*right_standing_00.png')[0],'rb').read(),'image/png',cache=True)
