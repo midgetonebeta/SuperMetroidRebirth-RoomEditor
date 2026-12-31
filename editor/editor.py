@@ -40,6 +40,32 @@ def assets():
                 if fo: o[g]['groups'][d]={'title':dt,'folders':dict(sorted(fo.items()))}
         _a=json.dumps(o,separators=(',',':')).encode()
     return _a
+ZM_BOSSES={'acid_worm':'Acid Worm','deorem':'Deorem','imago':'Imago','imago_cocoon':'Imago cocoon','imago_larva':'Imago larva','imago_larva_right_side':'Imago larva (right side)','kraid':'Kraid','ridley':'Ridley','mecha_ridley':'Mecha Ridley','mother_brain':'Mother Brain','crocomire':'Crocomire (left in the game files)'}
+ZM_ENEMIES='atomic baristute dessgeega dragon gadora gamet geega geron geron_norfair geruta hive holtz mella metroid multiviola parasite polyp reo rinka ripper ripper2 searchlight_eye sidehopper skree skultera sova space_pirate space_pirate_carrying_power_bomb squeept tangle_vine viola waver worker_robot zeb zebbo zeela zoomer'.split()
+SHOTS=re.compile('electric|explo|death|dying|dead|debris|particle|projectile|effect|spark|shot|laser|beam|fire|flame|smoke|dust|part_|spit|acid|nail|spike|egg|bullet|glow')   # its shots and sparks, not the enemy
+_o=None
+def others():
+    """Zero Mission and Fusion enemies and bosses: only their pictures, the biggest pose of each, for loose pieces"""
+    global _o
+    if _o is None:
+        o=[]
+        def one(g,grp,f,name,kind,first=False):
+            d=PUL+f'{g}/{grp}/{f}'
+            fs=[x for x in os.listdir(d) if x.endswith('.png')] if os.path.isdir(d) else []
+            if not fs and os.path.isdir(d):   # colours of it in folders of their own: geruta_green, geruta_red
+                for v in sorted(os.listdir(d)):
+                    if os.path.isdir(d+'/'+v): one(g,grp,f+'/'+v,name if v==f.split('/')[-1] else name+' ('+v[len(f)+1:].replace('_',' ')+')' if v.startswith(f+'_') else name+' ('+v.replace('_',' ')+')',kind)
+                return
+            b=sorted(fs)[0] if first else max([x for x in fs if not SHOTS.search(x)] or fs,key=lambda x:os.path.getsize(d+'/'+x))
+            o.append({'game':g,'kind':kind,'name':name,'asset':f'{g}/{grp}/{f}/{b[:-4]}','folder':f'{g}/{grp}/{f}','poses':len(fs)})
+        for f in ZM_ENEMIES: one('zero_mission','sprites',f,f.replace('_',' '),'enemy')
+        for f,n in ZM_BOSSES.items(): one('zero_mission','sprites',f,n,'boss')
+        if os.path.isdir(PUL+'fusion/sprites'):
+            for f in sorted(os.listdir(PUL+'fusion/sprites')):
+                if f.isdigit(): one('fusion','sprites',f,'Fusion '+f,'enemy')
+        one('fusion','sa_x','normal','SA-X','boss',True)   # her biggest pictures are the melting ones
+        _o=o
+    return _o
 _t={}
 def eyes(n):
     """a little after the last change: pictures of the rooms and the report, to read"""
@@ -98,23 +124,48 @@ def pictures():
     global _p
     if _p is None: _p=json.load(open(ROOT+'game/assets/pictures.json',encoding='utf8'))['pictures']
     return _p
+LEFT_OUT=re.compile('chozo_statue|rinka|face_block|eye_door|turtle|zebetite|_flames?\\.json')   # they need the room the game made for them, or come with another one
+PAIRS={'enemies/geruta.json':'enemies/geruta_flames.json','enemies/holtz.json':'enemies/holtz_flames.json','enemies/squeept.json':'enemies/squeept_flame.json'}   # comes with its flames, one group
+EVENT=('present_when','group','tells','tells_what','ball_when','darkens','listed_at','listed_after','records_fact','wakes_when')   # tie it to the story or to other things of the game's own room
+RELATIVE=('patrol_left','patrol_right')   # spots in the room: kept as distances from where it is put
+BOSS_NOTE={'mother_brain':'Her glass, turrets and tanks are left out, so she may not work alone.','draygon':'Her wall cannons are left out.','crocomire':'His fight needs the bridge and the acid of his own room.','kraid':'His fight was made for a room 2 screens wide and 2 high.','botwoon':'He comes out of the walls of his own room.','phantoon':'The fight was made for his own room.'}
+CATV=2
+NOT_IT=re.compile(r'projectile|effect|emission|explosion|death|dust|breakup|bridge|emitter|\.front|\.regions|\.glow|_health')   # pictures of its shots, sparks and dust
 def catalog():
-    """enemies and items as the game's own rooms place them; those that need a special room are left out"""
+    """enemies, items and bosses as the game's own rooms place them, without what ties them to the story or to that room"""
     c=HERE+'catalog.json'
-    if os.path.exists(c): return json.load(open(c))
+    if os.path.exists(c):
+        o=json.load(open(c))
+        if isinstance(o,dict) and o.get('v')==CATV: return o['things']
     ex={}
     for f in glob.glob(WORLD+'rooms/*/*.room'):
         for t in json.load(open(f,encoding='utf8'))['things'].values():
             q=t.get('definition','')
-            if not q.startswith(('enemies/','items/')): continue
-            s={a:b for a,b in t.items() if a not in('definition','at','remembered_as')}
-            if any(k in s for k in('group','present_when','tells','darkens','listed_at','records_fact','wakes_when','patrol_left')) or re.search('corpse|dead|chozo_statue|shutter|shaktool|fake_kraid|rinka|face_block|eye_door|turtle|powamp',q): continue
-            if q not in ex or len(json.dumps(s))<len(json.dumps(ex[q])): ex[q]=s
+            if not q.startswith(('enemies/','items/','bosses/')) or LEFT_OUT.search(q): continue
+            boss=q.startswith('bosses/')
+            if boss and (q[7:-5] not in BOSS_NOTE and q[7:-5] not in('kraid','spore_spawn','ceres_ridley','bomb_torizo','golden_torizo','ridley') or any(k in t for k in('sunk','husk','corpse'))): continue
+            s={a:b for a,b in t.items() if a not in('definition','at','remembered_as')+EVENT+RELATIVE and not(boss and (isinstance(b,(list,dict)) or a=='arena_view'))}
+            r={a:t[a]-t['at'][0] for a in RELATIVE if a in t}
+            clean=not any(k in t for k in EVENT+RELATIVE) and not boss and not re.search('corpse|dead|shutter|shaktool|fake_kraid|powamp',q)
+            e={'extra':s,'rel':r,'tried':clean}
+            if q not in ex or (clean,-len(json.dumps(s)))>(ex[q]['tried'],-len(json.dumps(ex[q]['extra']))): ex[q]=e
     P=pictures(); o=[]
-    for q,s in sorted(ex.items()):
+    for q,e in sorted(ex.items()):
         n=q.split('/')[1][:-5]; k=[p for p in P if p.startswith(q[:-5]+'/') or p.startswith(q[:-5]+'_') or p.startswith(q[:-5]+'.')] or [p for p in P if p.startswith(q.split('/')[0]+'/') and '/'+n in p]
-        o.append({'def':q,'name':n.replace('_',' '),'extra':s,'pic':k[0] if k else None,'size':P[k[0]]['size'] if k else [16,16]})
-    json.dump(o,open(c,'w'),indent=1); return o
+        b=q[:-5]
+        while not k and '_' in b: b=b.rsplit('_',1)[0]; k=[p for p in P if p.startswith(b+'/')]   # shutter_growing: enemies/shutter
+        g=[p for p in k if not NOT_IT.search(p)] or k
+        if k and (k[0] not in g or not e['tried']): k=[max(g,key=shows)]   # the body, not a shot or a spark
+        d={'def':q,'name':n.replace('_',' '),'extra':e['extra'],'pic':k[0] if k else None,'size':P[k[0]]['size'] if k else [16,16]}
+        if e['rel']: d['rel']=e['rel']
+        if q in PAIRS: d['with']=PAIRS[q]
+        if not e['tried']: d['note']=BOSS_NOTE.get(n,'')+(' ' if n in BOSS_NOTE else '')+'Not tried in a mod of yours yet.'
+        o.append(d)
+    json.dump({'v':CATV,'things':o},open(c,'w'),indent=1); return o
+def shows(p):
+    """how much of a picture is not see-through: its box"""
+    b=Image.open(io.BytesIO(thing_png(p))).getbbox()
+    return (b[2]-b[0])*(b[3]-b[1]) if b else 0
 _st={}
 def stats(q):
     """what the game's own file of an enemy or item says: health, contact damage, what it drops, and every plain value as words for the search"""
@@ -163,11 +214,12 @@ def branch():
     """the git branch the editor's code is on, for the status bar"""
     try: return subprocess.run(['git','-C',ROOT,'rev-parse','--abbrev-ref','HEAD'],capture_output=True,text=True,timeout=5).stdout.strip()
     except Exception: return ''
-def thing_png(p):
+def thing_png(p,crop=False):
     e=pictures()[p]; im=Image.open(f"{ROOT}game/assets/pictures/{e['id'][:2]}/{e['id']}.png").convert('RGBA'); w,h=e['size']; t=e['turn']&3
     im=im.crop((0,0,w,h))
     if t&1: im=im.transpose(Image.FLIP_LEFT_RIGHT)
     if t&2: im=im.transpose(Image.FLIP_TOP_BOTTOM)
+    if crop and im.getbbox(): im=im.crop(im.getbbox())   # only what shows, for the buttons
     b=io.BytesIO(); im.save(b,'PNG'); return b.getvalue()
 MUSIC=['lower_crateria','green_brinstar','red_brinstar','upper_norfair','lower_norfair','east_maridia:maridia','west_maridia:maridia','tourian','wrecked_ship_powered_up:wrecked_ship','wrecked_ship_powered_down:wrecked_ship','samus_theme:upper_crateria','boss_room_tension:kraid_and_phantoon_battles','mini_boss_battle:mini_boss_fight','ridley_and_draygon_battle:ridley_and_draygon_battles','elevator:lower_crateria']
 def check(p):
@@ -192,6 +244,9 @@ def check(p):
             if t['type']=='door' and not look.upright(t) and (t['x']%256!=(0 if t['side']=='left' else 240) or t['y']%256>192): E.append(f'{r["name"]}: a door must stand on the side of a screen.')
             if t['type']=='pass' and not(0<=t['x']<=r['w']*16-64 and 0<=t['y']<=r['h']*16-64 and t['x']%16==t['y']%16==0): E.append(f'{r["name"]}: a passage must lie whole inside the room.')
             if not(0<=t['x']<r['w']*16 and 0<=t['y']<r['h']*16): W.append(f'{r["name"]}: a {t["type"]} lies outside the room.')
+    for r in R.values():
+        for t in r['things']:
+            if t['type']=='thing' and str(t.get('def','')).startswith('bosses/'): W.append(f'{r["name"]}: {t["def"][7:-5].replace("_"," ")} is a boss fight made for its own room. It is not tried in rooms of yours yet.')
     ids=[t['id'] for r in R.values() for t in r['things'] if t.get('id')]
     for d in sorted({n for n in ids if ids.count(n)>1}): E.append('Two things share the name '+d+' ('+', '.join(f'{r["name"]}: {t["type"]}' for r in R.values() for t in r['things'] if t.get('id')==d)+'). Delete one and place it again.')
     return E,W
@@ -331,9 +386,11 @@ def build(name,p):
             elif ty=='thing':
                 c=next((c for c in catalog() if c['def']==t['def']),None)
                 if not c: W.append('unknown thing '+str(t.get('def'))); continue
-                d={'definition':c['def'],'at':[x+8,y+8],**c['extra']}
+                d={'definition':c['def'],'at':[x+8,y+8],**c['extra'],**{a:max(0,x+8+v) for a,v in c.get('rel',{}).items()}}
                 if c['def'].startswith('items/'): d['remembered_as']=f'ed_{name}_{t["id"]}'.lower()
+                if c.get('with'): d['group']='Group'+t['id']
                 th['Thing'+t['id']]=d
+                if c.get('with'): th['Thing'+t['id']+'With']={'definition':c['with'],'at':[x+8,y+8],'group':d['group']}   # its flames
         # screens: 0 closed, 1 shown down to its last row, 2 the view stops 2 rows above it (ScreenScroll in the engine)
         w(key(i),{'area':'crateria','map_cell':[40+num%8,14],'map_cells':[],'versions':{'otherwise':{'layout_file':lay,'music':m[0],'music_set':m[-1],'screens':[1]*(W_//16*(H_//16))}},'player_in_view':[96,160],'view_above_while_rising':160,'things':th})
     if speeds:
@@ -385,6 +442,7 @@ class H(http.server.BaseHTTPRequestHandler):
             if p=='/doors': return s.out(doors())
             if p=='/screens': return s.out({**screens.info(),'mine':mine('menus')})
             if p=='/assets': return s.out(assets())
+            if p=='/others': return s.out(others())
             if p.startswith('/asset/') and p.endswith('.png'): return s.out(open(look.asset_file(p[7:-4]),'rb').read(),'image/png',cache=not p.startswith('/asset/custom/'))
             m=re.match(r'^/report/([a-z0-9_]{1,40})$',p)
             if m and load(m[1]): t,b=look.look(m[1]); return s.out({'wrong':b,'text':t})
@@ -394,7 +452,7 @@ class H(http.server.BaseHTTPRequestHandler):
             if m: pr=load(m[1]); E,W=check(pr) if pr else ([],[]); return s.out({'errors':E,'warnings':W})
             if p=='/image_editors': return s.out({k:imged().get(k) for k in IMGEDS})
             if p=='/changed_at': return s.out(changed_at(q['a']))
-            if p=='/thing.png':return s.out(thing_png(q['p']),'image/png',cache=True)
+            if p=='/thing.png':return s.out(thing_png(q['p'],q.get('c')=='1'),'image/png',cache=True)
             if p=='/launcher.png': return s.out(open(ROOT+'mods/zm-test/objects/zm_launcher/idle_1.png','rb').read(),'image/png',cache=True)
             if p=='/samus.png': return s.out(open(glob.glob(PUL+'zero_mission/samus/power_suit/*right_standing_00.png')[0],'rb').read(),'image/png',cache=True)
             if p=='/projects': return s.out(sorted(os.path.basename(f)[:-5] for f in glob.glob(PRJ+'*.json')))

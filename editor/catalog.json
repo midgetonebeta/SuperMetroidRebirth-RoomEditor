@@ -1,1012 +1,1602 @@
-[
- {
-  "def": "enemies/alcoon.json",
-  "name": "alcoon",
-  "extra": {
-   "always_active": true,
-   "look": "single_chamber"
-  },
-  "pic": "enemies/alcoon/fireball/projectile_alcoon_fireball_turned0.emission.png",
-  "size": [
-   8,
-   8
-  ]
- },
- {
-  "def": "enemies/armored_zoomer.json",
-  "name": "armored zoomer",
-  "extra": {
-   "crawl_speed": 0.75
-  },
-  "pic": "enemies/armored_zoomer/spiny_crawler_upside_down_spines_turned0.png",
-  "size": [
-   32,
-   32
-  ]
- },
- {
-  "def": "enemies/baby_metroid.json",
-  "name": "baby metroid",
-  "extra": {
-   "victim": "Sidehopper",
-   "told_of_room": [
-    "BabyMetroidScreen1x0",
-    "BabyMetroidScreen3x0"
+{
+ "v": 2,
+ "things": [
+  {
+   "def": "bosses/bomb_torizo.json",
+   "name": "bomb torizo",
+   "extra": {
+    "awakening_music": "torizo_awakening",
+    "fight_music": "ridley_and_draygon_battle",
+    "victory_music": "elevator"
+   },
+   "pic": "bosses/bomb_torizo/torizo_facing_left_left_foot_forward_far_arm_level_bomb_torizo_chozo_crumbled.png",
+   "size": [
+    313,
+    115
    ],
-   "attack_music": "kraid_and_phantoon_battle",
-   "afterward_music": "silent_song",
-   "always_active": true
+   "note": "Not tried in a mod of yours yet."
   },
-  "pic": "enemies/baby_metroid/baby_metroid_nuclei_bright.png",
-  "size": [
-   80,
-   88
-  ]
- },
- {
-  "def": "enemies/beetom.json",
-  "name": "beetom",
-  "extra": {},
-  "pic": "enemies/beetom/beetom_crawling_left_legs_mid.emission.png",
-  "size": [
-   44,
-   33
-  ]
- },
- {
-  "def": "enemies/boulder.json",
-  "name": "boulder",
-  "extra": {
-   "trigger_height": 80,
-   "trigger_reach": 128,
-   "rolls": "right"
+  {
+   "def": "bosses/botwoon.json",
+   "name": "botwoon",
+   "extra": {
+    "victory_music": "elevator",
+    "always_active": true
+   },
+   "pic": "bosses/botwoon/botwoon_head_open_up_left.png",
+   "size": [
+    40,
+    50
+   ],
+   "note": "He comes out of the walls of his own room. Not tried in a mod of yours yet."
   },
-  "pic": "enemies/boulder/boulder_turned0.png",
-  "size": [
-   32,
-   32
-  ]
- },
- {
-  "def": "enemies/boyon.json",
-  "name": "boyon",
-  "extra": {
-   "speed_multiplier": 8,
-   "jump_height": 48,
-   "reach": 32
+  {
+   "def": "bosses/ceres_ridley.json",
+   "name": "ceres ridley",
+   "extra": {
+    "fight_music": "ridley_and_draygon_battle",
+    "always_active": true
+   },
+   "pic": "bosses/ceres_ridley/ridley_body_left_mouth_open.png",
+   "size": [
+    104,
+    124
+   ],
+   "note": "Not tried in a mod of yours yet."
   },
-  "pic": "enemies/boyon/boyon_bouncing_bulging.png",
-  "size": [
-   16,
-   16
-  ]
- },
- {
-  "def": "enemies/bull.json",
-  "name": "bull",
-  "extra": {
-   "acceleration_interval": 4,
-   "maximum_speed": 4.99609375,
-   "always_active": true
+  {
+   "def": "bosses/crocomire.json",
+   "name": "crocomire",
+   "extra": {
+    "bridge_crumbles": 2,
+    "tension_music": "boss_room_tension",
+    "fight_music": "kraid_and_phantoon_battle",
+    "always_active": true
+   },
+   "pic": "bosses/crocomire/crocomire_body_lunging_arm_outstretched.png",
+   "size": [
+    201,
+    159
+   ],
+   "note": "His fight needs the bridge and the acid of his own room. Not tried in a mod of yours yet."
   },
-  "pic": "enemies/bull/bull_tentacles_tilted.png",
-  "size": [
-   24,
-   32
-  ]
- },
- {
-  "def": "enemies/cacatac.json",
-  "name": "cacatac",
-  "extra": {
-   "travel_distance": 16,
-   "speed": 0.125,
-   "look": "noob_bridge"
+  {
+   "def": "bosses/draygon.json",
+   "name": "draygon",
+   "extra": {
+    "victory_music": "elevator",
+    "always_active": true
+   },
+   "pic": "bosses/draygon/draygon_body_facing_left_jaw_open.png",
+   "size": [
+    128,
+    120
+   ],
+   "note": "Her wall cannons are left out. Not tried in a mod of yours yet."
   },
-  "pic": "enemies/cacatac/spike_down/projectile_cacatac_spike_down.png",
-  "size": [
-   8,
-   8
-  ]
- },
- {
-  "def": "enemies/choot.json",
-  "name": "choot",
-  "extra": {
-   "falling_path": "normal"
+  {
+   "def": "bosses/golden_torizo.json",
+   "name": "golden torizo",
+   "extra": {
+    "golden": true,
+    "awakening_music": "torizo_awakening",
+    "fight_music": "ridley_and_draygon_battle",
+    "victory_music": "elevator"
+   },
+   "pic": "bosses/golden_torizo/torizo_facing_left_left_foot_forward_far_arm_level_golden_torizo_awakening.gold.png",
+   "size": [
+    114,
+    115
+   ],
+   "note": "Not tried in a mod of yours yet."
   },
-  "pic": "enemies/choot/choot_folded.png",
-  "size": [
-   32,
-   16
-  ]
- },
- {
-  "def": "enemies/dessgeega.json",
-  "name": "dessgeega",
-  "extra": {},
-  "pic": "enemies/dessgeega/dessgeega_legs_bent.png",
-  "size": [
-   40,
-   40
-  ]
- },
- {
-  "def": "enemies/dessgeega_large.json",
-  "name": "dessgeega large",
-  "extra": {},
-  "pic": "enemies/dessgeega_large/large_dessgeega_legs_bent.png",
-  "size": [
-   54,
-   68
-  ]
- },
- {
-  "def": "enemies/dragon.json",
-  "name": "dragon",
-  "extra": {
-   "look": "main_hall"
+  {
+   "def": "bosses/kraid.json",
+   "name": "kraid",
+   "extra": {
+    "fight_music": "kraid_and_phantoon_battle",
+    "victory_music": "elevator",
+    "always_active": true
+   },
+   "pic": "bosses/kraid/body/body.png",
+   "size": [
+    256,
+    424
+   ],
+   "note": "His fight was made for a room 2 screens wide and 2 high. Not tried in a mod of yours yet."
   },
-  "pic": "enemies/dragon/fireball_falling_left/projectile_dragon_fireball_falling_left_compact.emission.png",
-  "size": [
-   8,
-   8
-  ]
- },
- {
-  "def": "enemies/evir.json",
-  "name": "evir",
-  "extra": {
-   "bob_updates": 248,
-   "first_bob_updates": 0
+  {
+   "def": "bosses/mother_brain.json",
+   "name": "mother brain",
+   "extra": {
+    "escape_music": "escape",
+    "fight_music": "mother_brain_battle",
+    "always_active": true
+   },
+   "pic": "bosses/mother_brain/body/mother_brain_body_arm_flung_out.png",
+   "size": [
+    120,
+    135
+   ],
+   "note": "Her glass, turrets and tanks are left out, so she may not work alone. Not tried in a mod of yours yet."
   },
-  "pic": "enemies/evir/evir_arms_facing_left_curling.png",
-  "size": [
-   36,
-   47
-  ]
- },
- {
-  "def": "enemies/fune.json",
-  "name": "fune",
-  "extra": {
-   "cooldown_updates": 1
+  {
+   "def": "bosses/phantoon.json",
+   "name": "phantoon",
+   "extra": {
+    "fight_music": "kraid_and_phantoon_battle",
+    "victory_music": "elevator",
+    "always_active": true
+   },
+   "pic": "bosses/phantoon/phantoon_body.png",
+   "size": [
+    80,
+    96
+   ],
+   "note": "The fight was made for his own room. Not tried in a mod of yours yet."
   },
-  "pic": "enemies/fune/fireball_left/projectile_fune_namihe_fireball_left_dissolving.png",
-  "size": [
-   16,
-   16
-  ]
- },
- {
-  "def": "enemies/gamet.json",
-  "name": "gamet",
-  "extra": {
-   "trigger_width": 32
+  {
+   "def": "bosses/ridley.json",
+   "name": "ridley",
+   "extra": {
+    "fight_music": "ridley_and_draygon_battle",
+    "victory_music": "elevator",
+    "always_active": true
+   },
+   "pic": "bosses/ridley/ridley_body_left_mouth_open.png",
+   "size": [
+    104,
+    124
+   ],
+   "note": "Not tried in a mod of yours yet."
   },
-  "pic": "enemies/gamet/gamet_facing_left_wings_down.png",
-  "size": [
-   16,
-   16
-  ]
- },
- {
-  "def": "enemies/geega.json",
-  "name": "geega",
-  "extra": {},
-  "pic": "enemies/geega/geega_level_facing_left_wings_down.png",
-  "size": [
-   16,
-   16
-  ]
- },
- {
-  "def": "enemies/hibashi.json",
-  "name": "hibashi",
-  "extra": {
-   "rest_updates": 8
+  {
+   "def": "bosses/spore_spawn.json",
+   "name": "spore spawn",
+   "extra": {
+    "always_active": true
+   },
+   "pic": "bosses/spore_spawn/spore_spawn_open.png",
+   "size": [
+    96,
+    126
+   ],
+   "note": "Not tried in a mod of yours yet."
   },
-  "pic": "enemies/hibashi/hibashi_ember.emission.png",
-  "size": [
-   49,
-   115
-  ]
- },
- {
-  "def": "enemies/jet_ripper.json",
-  "name": "jet ripper",
-  "extra": {
-   "speed": 2,
-   "always_active": true
+  {
+   "def": "enemies/alcoon.json",
+   "name": "alcoon",
+   "extra": {
+    "always_active": true,
+    "look": "single_chamber"
+   },
+   "pic": "enemies/alcoon_crateria_power_bombs/alcoon_walking_left_near_leg_stepping.png",
+   "size": [
+    42,
+    52
+   ]
   },
-  "pic": "enemies/jet_ripper/grapple_ripper_flying_left_flame_long.emission.png",
-  "size": [
-   56,
-   16
-  ]
- },
- {
-  "def": "enemies/kago.json",
-  "name": "kago",
-  "extra": {
-   "hit_count": 10
+  {
+   "def": "enemies/armored_zoomer.json",
+   "name": "armored zoomer",
+   "extra": {
+    "crawl_speed": 0.75
+   },
+   "pic": "enemies/armored_zoomer/spiny_crawler_upside_down_spines_turned0.png",
+   "size": [
+    32,
+    32
+   ]
   },
-  "pic": "enemies/kago/bug_falling/projectile_kago_bug_standing.png",
-  "size": [
-   8,
-   8
-  ]
- },
- {
-  "def": "enemies/kamer.json",
-  "name": "kamer",
-  "extra": {
-   "trigger": "samus_near",
-   "trigger_amount": 32,
-   "speed": 0.5,
-   "travel": 64,
-   "rest_after_up": 64,
-   "rest_after_down": 64,
-   "always_active": true
+  {
+   "def": "enemies/atomic.json",
+   "name": "atomic",
+   "extra": {
+    "speed": 0,
+    "look": "attic_default"
+   },
+   "pic": "enemies/atomic_attic_default/atomic_facing_up_left_turned180.png",
+   "size": [
+    24,
+    24
+   ],
+   "note": "Not tried in a mod of yours yet."
   },
-  "pic": "enemies/kamer/platform_light_bright.emission.png",
-  "size": [
-   32,
-   16
-  ]
- },
- {
-  "def": "enemies/ki_hunter_green.json",
-  "name": "ki hunter green",
-  "extra": {
-   "wings_lost_at_health": 32,
-   "always_active": true
+  {
+   "def": "enemies/baby_metroid.json",
+   "name": "baby metroid",
+   "extra": {
+    "victim": "Sidehopper",
+    "told_of_room": [
+     "BabyMetroidScreen1x0",
+     "BabyMetroidScreen3x0"
+    ],
+    "attack_music": "kraid_and_phantoon_battle",
+    "afterward_music": "silent_song",
+    "always_active": true
+   },
+   "pic": "enemies/baby_metroid/baby_metroid_nuclei_bright.png",
+   "size": [
+    80,
+    88
+   ]
   },
-  "pic": "enemies/ki_hunter_green/acid_left/projectile_ki_hunter_acid_spit_left_ball.png",
-  "size": [
-   32,
-   16
-  ]
- },
- {
-  "def": "enemies/ki_hunter_red.json",
-  "name": "ki hunter red",
-  "extra": {
-   "wings_lost_at_health": 32,
-   "always_active": true
+  {
+   "def": "enemies/beetom.json",
+   "name": "beetom",
+   "extra": {},
+   "pic": "enemies/beetom/beetom_hopping_left_leg_stretched.png",
+   "size": [
+    44,
+    33
+   ]
   },
-  "pic": "enemies/ki_hunter_red/acid_left/projectile_ki_hunter_acid_spit_left_ball.emission.png",
-  "size": [
-   32,
-   16
-  ]
- },
- {
-  "def": "enemies/kzan.json",
-  "name": "kzan",
-  "extra": {
-   "fall_speed": 4,
-   "fall_wait": 112,
-   "fall_distance": 80
+  {
+   "def": "enemies/boulder.json",
+   "name": "boulder",
+   "extra": {
+    "trigger_height": 80,
+    "trigger_reach": 128,
+    "rolls": "right"
+   },
+   "pic": "enemies/boulder/boulder_turned0.png",
+   "size": [
+    32,
+    32
+   ]
   },
-  "pic": "enemies/kzan/kzan_spiked_block.png",
-  "size": [
-   32,
-   32
-  ]
- },
- {
-  "def": "enemies/maridia_fly.json",
-  "name": "maridia fly",
-  "extra": {},
-  "pic": "enemies/maridia_fly/fly_wings_level.png",
-  "size": [
-   16,
-   16
-  ]
- },
- {
-  "def": "enemies/mella.json",
-  "name": "mella",
-  "extra": {},
-  "pic": "enemies/mella/fly_wings_level.fire.png",
-  "size": [
-   16,
-   16
-  ]
- },
- {
-  "def": "enemies/mellow.json",
-  "name": "mellow",
-  "extra": {},
-  "pic": "enemies/mellow/fly_wings_level.emission.png",
-  "size": [
-   16,
-   16
-  ]
- },
- {
-  "def": "enemies/metaree.json",
-  "name": "metaree",
-  "extra": {},
-  "pic": "enemies/metaree/debris/projectile_metaree_debris.png",
-  "size": [
-   8,
-   8
-  ]
- },
- {
-  "def": "enemies/mochtroid.json",
-  "name": "mochtroid",
-  "extra": {},
-  "pic": "enemies/mochtroid/mochtroid_floating_squeezed.emission.png",
-  "size": [
-   32,
-   33
-  ]
- },
- {
-  "def": "enemies/multiviola.json",
-  "name": "multiviola",
-  "extra": {
-   "speed": 7
+  {
+   "def": "enemies/boyon.json",
+   "name": "boyon",
+   "extra": {
+    "speed_multiplier": 8,
+    "jump_height": 48,
+    "reach": 32
+   },
+   "pic": "enemies/boyon/boyon_bouncing_bulging.png",
+   "size": [
+    16,
+    16
+   ]
   },
-  "pic": "enemies/multiviola/multiviola_face_bright.emission.png",
-  "size": [
-   16,
-   16
-  ]
- },
- {
-  "def": "enemies/namihe.json",
-  "name": "namihe",
-  "extra": {
-   "level_distance": 64
+  {
+   "def": "enemies/bull.json",
+   "name": "bull",
+   "extra": {
+    "acceleration_interval": 4,
+    "maximum_speed": 4.99609375,
+    "always_active": true
+   },
+   "pic": "enemies/bull/bull_tentacles_tilted.png",
+   "size": [
+    24,
+    32
+   ]
   },
-  "pic": "enemies/namihe/fireball_left/projectile_fune_namihe_fireball_left_dissolving.png",
-  "size": [
-   16,
-   16
-  ]
- },
- {
-  "def": "enemies/ninja_pirate_gold.json",
-  "name": "ninja pirate gold",
-  "extra": {
-   "post_distance": 192,
-   "always_active": true
+  {
+   "def": "enemies/cacatac.json",
+   "name": "cacatac",
+   "extra": {
+    "travel_distance": 16,
+    "speed": 0.125,
+    "look": "noob_bridge"
+   },
+   "pic": "enemies/cacatac_crocomire_speedway/cacatac_upright_puffed_up.png",
+   "size": [
+    24,
+    46
+   ]
   },
-  "pic": "enemies/ninja_pirate_gold/claw_left/projectile_space_pirate_claw_left_turned0.png",
-  "size": [
-   24,
-   24
-  ]
- },
- {
-  "def": "enemies/nuclear_waffle.json",
-  "name": "nuclear waffle",
-  "extra": {
-   "wait_updates": 32
+  {
+   "def": "enemies/choot.json",
+   "name": "choot",
+   "extra": {
+    "falling_path": "normal"
+   },
+   "pic": "enemies/choot/choot_folded.png",
+   "size": [
+    32,
+    16
+   ]
   },
-  "pic": "enemies/nuclear_waffle/left_burst/effect_actor_effect_actor_nuclear_waffle_left_explosion_ball.png",
-  "size": [
-   29,
-   29
-  ]
- },
- {
-  "def": "enemies/orange_zoomer.json",
-  "name": "orange zoomer",
-  "extra": {},
-  "pic": "enemies/orange_zoomer/spiny_crawler_upside_down_spines_turned0.png",
-  "size": [
-   32,
-   32
-  ]
- },
- {
-  "def": "enemies/oum.json",
-  "name": "oum",
-  "extra": {
-   "always_active": true
+  {
+   "def": "enemies/corpse_ripper_level.json",
+   "name": "corpse ripper level",
+   "extra": {},
+   "pic": "enemies/corpse_ripper_level/dead_ripper_corpse_tilted.png",
+   "size": [
+    24,
+    16
+   ],
+   "note": "Not tried in a mod of yours yet."
   },
-  "pic": "enemies/oum/oum_facing_left_jet_flaring.png",
-  "size": [
-   64,
-   32
-  ]
- },
- {
-  "def": "enemies/owtch.json",
-  "name": "owtch",
-  "extra": {},
-  "pic": "enemies/owtch/owtch_crawling_feet_at_rest.png",
-  "size": [
-   16,
-   16
-  ]
- },
- {
-  "def": "enemies/polyp.json",
-  "name": "polyp",
-  "extra": {},
-  "pic": "enemies/polyp/polyp_rock.png",
-  "size": [
-   8,
-   8
-  ]
- },
- {
-  "def": "enemies/puyo.json",
-  "name": "puyo",
-  "extra": {
-   "big_hop_distance": 8,
-   "look": "toilet"
+  {
+   "def": "enemies/corpse_ripper_tilted.json",
+   "name": "corpse ripper tilted",
+   "extra": {},
+   "pic": "enemies/corpse_ripper_tilted/dead_ripper_corpse_tilted.png",
+   "size": [
+    24,
+    16
+   ],
+   "note": "Not tried in a mod of yours yet."
   },
-  "pic": "enemies/puyo_crab_maze/puyo_airborne_closing.png",
-  "size": [
-   32,
-   8
-  ]
- },
- {
-  "def": "enemies/rio.json",
-  "name": "rio",
-  "extra": {},
-  "pic": "enemies/rio/rio_wings_level_claws_curled.png",
-  "size": [
-   31,
-   32
-  ]
- },
- {
-  "def": "enemies/ripper.json",
-  "name": "ripper",
-  "extra": {
-   "speed": 1
+  {
+   "def": "enemies/corpse_skree.json",
+   "name": "corpse skree",
+   "extra": {},
+   "pic": "enemies/corpse_skree/dead_skree_corpse.png",
+   "size": [
+    24,
+    32
+   ],
+   "note": "Not tried in a mod of yours yet."
   },
-  "pic": "enemies/ripper/ripper_flying_left_eye_dark.eye.png",
-  "size": [
-   24,
-   16
-  ]
- },
- {
-  "def": "enemies/sbug.json",
-  "name": "sbug",
-  "extra": {
-   "speed": 3,
-   "heading": 200,
-   "activation_distance": 48,
-   "look": "parlor_default"
+  {
+   "def": "enemies/corpse_zoomer_on_its_back.json",
+   "name": "corpse zoomer on its back",
+   "extra": {},
+   "pic": "enemies/corpse_zoomer_on_its_back/dead_zoomer_corpse_on_its_back.png",
+   "size": [
+    24,
+    16
+   ],
+   "note": "Not tried in a mod of yours yet."
   },
-  "pic": "enemies/sbug_climb_default/sbug_facing_down_left_wings_down.png",
-  "size": [
-   8,
-   8
-  ]
- },
- {
-  "def": "enemies/sciser.json",
-  "name": "sciser",
-  "extra": {
-   "look": "crab_maze"
+  {
+   "def": "enemies/corpse_zoomer_upright.json",
+   "name": "corpse zoomer upright",
+   "extra": {},
+   "pic": "enemies/corpse_zoomer_upright/dead_zoomer_corpse_on_its_back.png",
+   "size": [
+    24,
+    16
+   ],
+   "note": "Not tried in a mod of yours yet."
   },
-  "pic": "enemies/sciser_crab_maze/sciser_upside_down_legs_mid.png",
-  "size": [
-   32,
-   32
-  ]
- },
- {
-  "def": "enemies/sidehopper.json",
-  "name": "sidehopper",
-  "extra": {},
-  "pic": "enemies/sidehopper/sidehopper_legs_bent.png",
-  "size": [
-   40,
-   40
-  ]
- },
- {
-  "def": "enemies/sidehopper_large.json",
-  "name": "sidehopper large",
-  "extra": {},
-  "pic": "enemies/sidehopper_large/large_sidehopper_legs_bent.png",
-  "size": [
-   58,
-   58
-  ]
- },
- {
-  "def": "enemies/sidehopper_tourian.json",
-  "name": "sidehopper tourian",
-  "extra": {},
-  "pic": "enemies/sidehopper_tourian/large_sidehopper_legs_bent.png",
-  "size": [
-   58,
-   58
-  ]
- },
- {
-  "def": "enemies/skree.json",
-  "name": "skree",
-  "extra": {},
-  "pic": "enemies/skree/debris/projectile_skree_debris.png",
-  "size": [
-   8,
-   8
-  ]
- },
- {
-  "def": "enemies/skultera.json",
-  "name": "skultera",
-  "extra": {
-   "look": "west_ocean"
+  {
+   "def": "enemies/covern.json",
+   "name": "covern",
+   "extra": {
+    "always_active": true,
+    "respawns_when_killed": true
+   },
+   "pic": "enemies/covern/wrecked_ship_ghost_wisps_at_rest.png",
+   "size": [
+    32,
+    32
+   ],
+   "note": "Not tried in a mod of yours yet."
   },
-  "pic": "enemies/skultera_red_fish/skultera_swimming_left_tail_flicking.emission.png",
-  "size": [
-   36,
-   32
-  ]
- },
- {
-  "def": "enemies/sova.json",
-  "name": "sova",
-  "extra": {},
-  "pic": "enemies/sova/spiny_crawler_upside_down_spines_turned0.emission.png",
-  "size": [
-   32,
-   32
-  ]
- },
- {
-  "def": "enemies/suspensor_platform.json",
-  "name": "suspensor platform",
-  "extra": {
-   "speed": 0,
-   "fastest_mark": 40
+  {
+   "def": "enemies/dead_sidehopper.json",
+   "name": "dead sidehopper",
+   "extra": {},
+   "pic": "enemies/dead_sidehopper/large_sidehopper_legs_straight.png",
+   "size": [
+    58,
+    51
+   ],
+   "note": "Not tried in a mod of yours yet."
   },
-  "pic": "enemies/suspensor_platform/platform_light_bright.emission.png",
-  "size": [
-   32,
-   16
-  ]
- },
- {
-  "def": "enemies/tripper.json",
-  "name": "tripper",
-  "extra": {
-   "speed": 1
+  {
+   "def": "enemies/dead_torizo.json",
+   "name": "dead torizo",
+   "extra": {
+    "always_active": true
+   },
+   "pic": "enemies/dead_torizo/dead_torizo_standing.png",
+   "size": [
+    88,
+    96
+   ],
+   "note": "Not tried in a mod of yours yet."
   },
-  "pic": "enemies/tripper/tripper_frozen_facing_left.emission.png",
-  "size": [
-   38,
-   24
-  ]
- },
- {
-  "def": "enemies/viola.json",
-  "name": "viola",
-  "extra": {
-   "starts_on": "right"
+  {
+   "def": "enemies/dessgeega.json",
+   "name": "dessgeega",
+   "extra": {},
+   "pic": "enemies/dessgeega/dessgeega_legs_bent.png",
+   "size": [
+    40,
+    40
+   ]
   },
-  "pic": "enemies/viola/viola_face_bright.emission.png",
-  "size": [
-   16,
-   16
-  ]
- },
- {
-  "def": "enemies/walking_pirate_gold.json",
-  "name": "walking pirate gold",
-  "extra": {
-   "patrol_reach": 1
+  {
+   "def": "enemies/dessgeega_large.json",
+   "name": "dessgeega large",
+   "extra": {},
+   "pic": "enemies/dessgeega_large/large_dessgeega_legs_bent.png",
+   "size": [
+    54,
+    68
+   ]
   },
-  "pic": "enemies/walking_pirate_gold/laser_left/projectile_space_pirate_laser_emerging_bright.png",
-  "size": [
-   32,
-   16
-  ]
- },
- {
-  "def": "enemies/walking_pirate_green.json",
-  "name": "walking pirate green",
-  "extra": {
-   "patrol_reach": 80,
-   "laser_speed": 2,
-   "flinches_from_shots": true
+  {
+   "def": "enemies/dragon.json",
+   "name": "dragon",
+   "extra": {
+    "look": "main_hall"
+   },
+   "pic": "enemies/dragon_crocomire_escape/dragon_body_facing_left.png",
+   "size": [
+    32,
+    56
+   ]
   },
-  "pic": "enemies/walking_pirate_green/laser_left/projectile_space_pirate_laser_emerging_bright.png",
-  "size": [
-   32,
-   16
-  ]
- },
- {
-  "def": "enemies/walking_pirate_magenta.json",
-  "name": "walking pirate magenta",
-  "extra": {
-   "patrol_reach": 8,
-   "laser_speed": 2,
-   "flinches_from_shots": true
+  {
+   "def": "enemies/evir.json",
+   "name": "evir",
+   "extra": {
+    "bob_updates": 248,
+    "first_bob_updates": 0
+   },
+   "pic": "enemies/evir/evir_arms_facing_left_curling.png",
+   "size": [
+    36,
+    47
+   ]
   },
-  "pic": "enemies/walking_pirate_magenta/laser_left/projectile_space_pirate_laser_emerging_bright.png",
-  "size": [
-   32,
-   16
-  ]
- },
- {
-  "def": "enemies/walking_pirate_red.json",
-  "name": "walking pirate red",
-  "extra": {
-   "patrol_reach": 0,
-   "laser_speed": 2,
-   "flinches_from_shots": true
+  {
+   "def": "enemies/fake_kraid.json",
+   "name": "fake kraid",
+   "extra": {
+    "always_active": true
+   },
+   "pic": "enemies/fake_kraid/fake_kraid_stepping_facing_left_feet_planted.png",
+   "size": [
+    76,
+    69
+   ],
+   "note": "Not tried in a mod of yours yet."
   },
-  "pic": "enemies/walking_pirate_red/laser_left/projectile_space_pirate_laser_emerging_bright.png",
-  "size": [
-   32,
-   16
-  ]
- },
- {
-  "def": "enemies/walking_pirate_silver.json",
-  "name": "walking pirate silver",
-  "extra": {
-   "patrol_reach": 16
+  {
+   "def": "enemies/fireflea.json",
+   "name": "fireflea",
+   "extra": {
+    "circles": true,
+    "radius": 24
+   },
+   "pic": "enemies/fireflea/fireflea_glow_brighter_wings_up.png",
+   "size": [
+    18,
+    18
+   ],
+   "note": "Not tried in a mod of yours yet."
   },
-  "pic": "enemies/walking_pirate_silver/laser_left/projectile_space_pirate_laser_emerging_bright.png",
-  "size": [
-   32,
-   16
-  ]
- },
- {
-  "def": "enemies/wall_pirate_gold.json",
-  "name": "wall pirate gold",
-  "extra": {
-   "jump_span": 160
+  {
+   "def": "enemies/fune.json",
+   "name": "fune",
+   "extra": {
+    "cooldown_updates": 1
+   },
+   "pic": "enemies/fune/fune_facing_left_mouth_closed.png",
+   "size": [
+    48,
+    40
+   ]
   },
-  "pic": "enemies/wall_pirate_gold/laser_left/projectile_space_pirate_laser_emerging_bright.png",
-  "size": [
-   32,
-   16
-  ]
- },
- {
-  "def": "enemies/wall_pirate_magenta.json",
-  "name": "wall pirate magenta",
-  "extra": {
-   "jump_span": 416
+  {
+   "def": "enemies/gamet.json",
+   "name": "gamet",
+   "extra": {
+    "trigger_width": 32
+   },
+   "pic": "enemies/gamet/gamet_facing_left_wings_down.png",
+   "size": [
+    16,
+    16
+   ]
   },
-  "pic": "enemies/wall_pirate_magenta/laser_left/projectile_space_pirate_laser_emerging_bright.png",
-  "size": [
-   32,
-   16
-  ]
- },
- {
-  "def": "enemies/wall_pirate_silver.json",
-  "name": "wall pirate silver",
-  "extra": {
-   "jump_span": 160
+  {
+   "def": "enemies/geega.json",
+   "name": "geega",
+   "extra": {},
+   "pic": "enemies/geega/geega_level_facing_left_wings_down.png",
+   "size": [
+    16,
+    16
+   ]
   },
-  "pic": "enemies/wall_pirate_silver/laser_left/projectile_space_pirate_laser_emerging_bright.png",
-  "size": [
-   32,
-   16
-  ]
- },
- {
-  "def": "enemies/waver.json",
-  "name": "waver",
-  "extra": {
-   "look": "gauntlet_entrance"
+  {
+   "def": "enemies/geruta.json",
+   "name": "geruta",
+   "extra": {},
+   "pic": "enemies/geruta/norfair_rio_climbing.png",
+   "size": [
+    45,
+    46
+   ],
+   "with": "enemies/geruta_flames.json",
+   "note": "Not tried in a mod of yours yet."
   },
-  "pic": "enemies/waver_bubble_mountain/waver_level_facing_left.png",
-  "size": [
-   40,
-   24
-  ]
- },
- {
-  "def": "enemies/yapping_maw.json",
-  "name": "yapping maw",
-  "extra": {},
-  "pic": "enemies/yapping_maw/link/projectile_yapping_maw_facing_up.png",
-  "size": [
-   16,
-   16
-  ]
- },
- {
-  "def": "enemies/yard.json",
-  "name": "yard",
-  "extra": {
-   "clockwise": false
+  {
+   "def": "enemies/grapple_ripper.json",
+   "name": "grapple ripper",
+   "extra": {
+    "speed": 1,
+    "starts_facing": "right"
+   },
+   "pic": "enemies/grapple_ripper/grapple_ripper_flying_left_flame_long.png",
+   "size": [
+    56,
+    16
+   ],
+   "rel": {
+    "patrol_left": -80,
+    "patrol_right": 80
+   },
+   "note": "Not tried in a mod of yours yet."
   },
-  "pic": "enemies/yard/yard_crawling_upside_down_facing_left_legs_spread.png",
-  "size": [
-   36,
-   36
-  ]
- },
- {
-  "def": "enemies/zeb.json",
-  "name": "zeb",
-  "extra": {
-   "always_active": true
+  {
+   "def": "enemies/hibashi.json",
+   "name": "hibashi",
+   "extra": {
+    "rest_updates": 8
+   },
+   "pic": "enemies/hibashi/hibashi_flame_soaring.png",
+   "size": [
+    49,
+    115
+   ]
   },
-  "pic": "enemies/zeb/zeb_facing_left_wings_down.png",
-  "size": [
-   16,
-   16
-  ]
- },
- {
-  "def": "enemies/zebbo.json",
-  "name": "zebbo",
-  "extra": {
-   "always_active": true
+  {
+   "def": "enemies/holtz.json",
+   "name": "holtz",
+   "extra": {},
+   "pic": "enemies/holtz/lower_norfair_rio_wings_fully_spread.png",
+   "size": [
+    48,
+    34
+   ],
+   "with": "enemies/holtz_flames.json",
+   "note": "Not tried in a mod of yours yet."
   },
-  "pic": "enemies/zebbo/zebbo_darting_facing_left_wings_down.png",
-  "size": [
-   16,
-   16
-  ]
- },
- {
-  "def": "enemies/zeela.json",
-  "name": "zeela",
-  "extra": {},
-  "pic": "enemies/zeela/spiny_crawler_upside_down_spines_turned0.png",
-  "size": [
-   32,
-   32
-  ]
- },
- {
-  "def": "enemies/zero.json",
-  "name": "zero",
-  "extra": {
-   "crawl_speed": 0.25
+  {
+   "def": "enemies/jet_ripper.json",
+   "name": "jet ripper",
+   "extra": {
+    "speed": 2,
+    "always_active": true
+   },
+   "pic": "enemies/jet_ripper/grapple_ripper_flying_left_flame_long.png",
+   "size": [
+    56,
+    16
+   ]
   },
-  "pic": "enemies/zero/zero_upside_down_contracted.png",
-  "size": [
-   36,
-   36
-  ]
- },
- {
-  "def": "enemies/zoa.json",
-  "name": "zoa",
-  "extra": {
-   "respawns_when_killed": true
+  {
+   "def": "enemies/kago.json",
+   "name": "kago",
+   "extra": {
+    "hit_count": 10
+   },
+   "pic": "enemies/kago/kago_hive_at_rest.png",
+   "size": [
+    32,
+    32
+   ]
   },
-  "pic": "enemies/zoa/zoa_darting_facing_left_tail_extended.emission.png",
-  "size": [
-   16,
-   16
-  ]
- },
- {
-  "def": "enemies/zoomer.json",
-  "name": "zoomer",
-  "extra": {
-   "crawl_speed": 0.75
+  {
+   "def": "enemies/kamer.json",
+   "name": "kamer",
+   "extra": {
+    "trigger": "samus_near",
+    "trigger_amount": 32,
+    "speed": 0.5,
+    "travel": 64,
+    "rest_after_up": 64,
+    "rest_after_down": 64,
+    "always_active": true
+   },
+   "pic": "enemies/kamer/platform_light_bright.png",
+   "size": [
+    32,
+    16
+   ]
   },
-  "pic": "enemies/zoomer/spiny_crawler_upside_down_spines_turned0.png",
-  "size": [
-   32,
-   32
-  ]
- },
- {
-  "def": "items/charge_beam.json",
-  "name": "charge beam",
-  "extra": {
-   "in_ball": true
+  {
+   "def": "enemies/ki_hunter_green.json",
+   "name": "ki hunter green",
+   "extra": {
+    "wings_lost_at_health": 32,
+    "always_active": true
+   },
+   "pic": "enemies/ki_hunter_green/ki_hunter_hovering_facing_left.png",
+   "size": [
+    64,
+    55
+   ]
   },
-  "pic": "items/brinstar_and_crocomire/charge_beam_alternate.png",
-  "size": [
-   16,
-   16
-  ]
- },
- {
-  "def": "items/energy_tank.json",
-  "name": "energy tank",
-  "extra": {},
-  "pic": "items/brinstar_and_crocomire/energy_tank_bright.emission.png",
-  "size": [
-   16,
-   16
-  ]
- },
- {
-  "def": "items/grapple_beam.json",
-  "name": "grapple beam",
-  "extra": {
-   "in_ball": true
+  {
+   "def": "enemies/ki_hunter_red.json",
+   "name": "ki hunter red",
+   "extra": {
+    "wings_lost_at_health": 32,
+    "always_active": true
+   },
+   "pic": "enemies/ki_hunter_red/ki_hunter_hovering_facing_left.png",
+   "size": [
+    64,
+    55
+   ]
   },
-  "pic": "items/brinstar_and_crocomire/grapple_beam_alternate.png",
-  "size": [
-   16,
-   16
-  ]
- },
- {
-  "def": "items/hi_jump_boots.json",
-  "name": "hi jump boots",
-  "extra": {
-   "in_ball": true
+  {
+   "def": "enemies/ki_hunter_yellow.json",
+   "name": "ki hunter yellow",
+   "extra": {
+    "wings_lost_at_health": 32,
+    "always_active": true
+   },
+   "pic": "enemies/ki_hunter_yellow/ki_hunter_hovering_facing_left.png",
+   "size": [
+    64,
+    55
+   ],
+   "note": "Not tried in a mod of yours yet."
   },
-  "pic": "items/hi_jump_boots_alternate.png",
-  "size": [
-   16,
-   16
-  ]
- },
- {
-  "def": "items/ice_beam.json",
-  "name": "ice beam",
-  "extra": {
-   "in_ball": true
+  {
+   "def": "enemies/kzan.json",
+   "name": "kzan",
+   "extra": {
+    "fall_speed": 4,
+    "fall_wait": 112,
+    "fall_distance": 80
+   },
+   "pic": "enemies/kzan/kzan_spiked_block.png",
+   "size": [
+    32,
+    32
+   ]
   },
-  "pic": "items/brinstar/ice_beam_alternate.png",
-  "size": [
-   16,
-   16
-  ]
- },
- {
-  "def": "items/missile_tank.json",
-  "name": "missile tank",
-  "extra": {},
-  "pic": "items/brinstar_and_crocomire/missile_tank_bright.front.png",
-  "size": [
-   16,
-   16
-  ]
- },
- {
-  "def": "items/morph_ball.json",
-  "name": "morph ball",
-  "extra": {},
-  "pic": "items/morph_ball_alternate.png",
-  "size": [
-   16,
-   16
-  ]
- },
- {
-  "def": "items/plasma_beam.json",
-  "name": "plasma beam",
-  "extra": {
-   "in_ball": true
+  {
+   "def": "enemies/magdollite.json",
+   "name": "magdollite",
+   "extra": {
+    "speed": 3.625,
+    "always_active": true
+   },
+   "pic": "enemies/magdollite/magdollite_eight_segment_pillar.png",
+   "size": [
+    32,
+    128
+   ],
+   "note": "Not tried in a mod of yours yet."
   },
-  "pic": "items/brinstar/plasma_beam_alternate.png",
-  "size": [
-   16,
-   16
-  ]
- },
- {
-  "def": "items/power_bomb_tank.json",
-  "name": "power bomb tank",
-  "extra": {},
-  "pic": "items/brinstar_and_crocomire/power_bomb_tank_bright.emission.png",
-  "size": [
-   16,
-   16
-  ]
- },
- {
-  "def": "items/reserve_tank.json",
-  "name": "reserve tank",
-  "extra": {
-   "in_ball": true
+  {
+   "def": "enemies/maridia_fly.json",
+   "name": "maridia fly",
+   "extra": {},
+   "pic": "enemies/maridia_fly/fly_wings_level.png",
+   "size": [
+    16,
+    16
+   ]
   },
-  "pic": "items/brinstar_and_crocomire/reserve_tank_alternate.png",
-  "size": [
-   16,
-   16
-  ]
- },
- {
-  "def": "items/screw_attack.json",
-  "name": "screw attack",
-  "extra": {
-   "in_ball": true
+  {
+   "def": "enemies/mella.json",
+   "name": "mella",
+   "extra": {},
+   "pic": "enemies/mella/fly_wings_level.fire.png",
+   "size": [
+    16,
+    16
+   ]
   },
-  "pic": "items/brinstar_and_crocomire/screw_attack_alternate.png",
-  "size": [
-   16,
-   16
-  ]
- },
- {
-  "def": "items/space_jump.json",
-  "name": "space jump",
-  "extra": {
-   "in_ball": true
+  {
+   "def": "enemies/mellow.json",
+   "name": "mellow",
+   "extra": {},
+   "pic": "enemies/mellow/fly_wings_raised_out.png",
+   "size": [
+    16,
+    16
+   ]
   },
-  "pic": "items/brinstar_and_crocomire/space_jump_alternate.emission.png",
-  "size": [
-   16,
-   16
-  ]
- },
- {
-  "def": "items/spazer_beam.json",
-  "name": "spazer beam",
-  "extra": {
-   "in_ball": true
+  {
+   "def": "enemies/metaree.json",
+   "name": "metaree",
+   "extra": {},
+   "pic": "enemies/metaree/metaree_facing_viewer.png",
+   "size": [
+    26,
+    32
+   ]
   },
-  "pic": "items/brinstar_and_crocomire/spazer_beam_alternate.png",
-  "size": [
-   16,
-   16
-  ]
- },
- {
-  "def": "items/spring_ball.json",
-  "name": "spring ball",
-  "extra": {
-   "in_ball": true
+  {
+   "def": "enemies/metroid.json",
+   "name": "metroid",
+   "extra": {
+    "ice_damage_to_freeze": 5
+   },
+   "pic": "enemies/metroid/metroid_nuclei_dark.png",
+   "size": [
+    48,
+    32
+   ],
+   "note": "Not tried in a mod of yours yet."
   },
-  "pic": "items/brinstar_and_crocomire/spring_ball_alternate.emission.png",
-  "size": [
-   16,
-   16
-  ]
- },
- {
-  "def": "items/super_missile_tank.json",
-  "name": "super missile tank",
-  "extra": {},
-  "pic": "items/brinstar_and_crocomire/super_missile_tank_bright.front.png",
-  "size": [
-   16,
-   16
-  ]
- },
- {
-  "def": "items/varia_suit.json",
-  "name": "varia suit",
-  "extra": {
-   "in_ball": true
+  {
+   "def": "enemies/mochtroid.json",
+   "name": "mochtroid",
+   "extra": {},
+   "pic": "enemies/mochtroid/mochtroid_latched_wide.png",
+   "size": [
+    32,
+    33
+   ]
   },
-  "pic": "items/brinstar_and_crocomire/varia_suit_alternate.png",
-  "size": [
-   16,
-   16
-  ]
- },
- {
-  "def": "items/wave_beam.json",
-  "name": "wave beam",
-  "extra": {
-   "in_ball": true
+  {
+   "def": "enemies/multiviola.json",
+   "name": "multiviola",
+   "extra": {
+    "speed": 7
+   },
+   "pic": "enemies/multiviola/multiviola_face_bright.png",
+   "size": [
+    16,
+    16
+   ]
   },
-  "pic": "items/brinstar/wave_beam_alternate.png",
-  "size": [
-   16,
-   16
-  ]
- },
- {
-  "def": "items/xray_scope.json",
-  "name": "xray scope",
-  "extra": {
-   "in_ball": true
+  {
+   "def": "enemies/namihe.json",
+   "name": "namihe",
+   "extra": {
+    "level_distance": 64
+   },
+   "pic": "enemies/namihe/namihe_facing_left_mouth_closed.png",
+   "size": [
+    48,
+    41
+   ]
   },
-  "pic": "items/brinstar/xray_scope_primary.png",
-  "size": [
-   16,
-   16
-  ]
- }
-]
+  {
+   "def": "enemies/ninja_pirate_gold.json",
+   "name": "ninja pirate gold",
+   "extra": {
+    "post_distance": 192,
+    "always_active": true
+   },
+   "pic": "enemies/ninja_pirate_gold/ninja_pirate_dive_kick_facing_left.gold.png",
+   "size": [
+    80,
+    74
+   ]
+  },
+  {
+   "def": "enemies/ninja_pirate_silver.json",
+   "name": "ninja pirate silver",
+   "extra": {
+    "post_distance": 0,
+    "always_active": true
+   },
+   "pic": "enemies/ninja_pirate_silver/ninja_pirate_dive_kick_facing_left.gold.png",
+   "size": [
+    80,
+    74
+   ],
+   "note": "Not tried in a mod of yours yet."
+  },
+  {
+   "def": "enemies/nuclear_waffle.json",
+   "name": "nuclear waffle",
+   "extra": {
+    "wait_updates": 32
+   },
+   "pic": "enemies/nuclear_waffle/nuclear_waffle_body_turned0.png",
+   "size": [
+    17,
+    16
+   ]
+  },
+  {
+   "def": "enemies/orange_zoomer.json",
+   "name": "orange zoomer",
+   "extra": {},
+   "pic": "enemies/orange_zoomer/spiny_crawler_upside_down_spines_turned0.png",
+   "size": [
+    32,
+    32
+   ]
+  },
+  {
+   "def": "enemies/oum.json",
+   "name": "oum",
+   "extra": {
+    "always_active": true
+   },
+   "pic": "enemies/oum/oum_facing_left_jet_flaring.png",
+   "size": [
+    64,
+    32
+   ]
+  },
+  {
+   "def": "enemies/owtch.json",
+   "name": "owtch",
+   "extra": {},
+   "pic": "enemies/owtch/owtch_crawling_feet_at_rest.png",
+   "size": [
+    16,
+    16
+   ]
+  },
+  {
+   "def": "enemies/polyp.json",
+   "name": "polyp",
+   "extra": {},
+   "pic": "enemies/polyp/polyp_rock.png",
+   "size": [
+    8,
+    8
+   ]
+  },
+  {
+   "def": "enemies/powamp.json",
+   "name": "powamp",
+   "extra": {
+    "grapple_travel_distance": 48,
+    "always_active": true
+   },
+   "pic": "enemies/powamp/powamp_balloon_inflated.png",
+   "size": [
+    24,
+    24
+   ],
+   "note": "Not tried in a mod of yours yet."
+  },
+  {
+   "def": "enemies/puyo.json",
+   "name": "puyo",
+   "extra": {
+    "big_hop_distance": 8,
+    "look": "toilet"
+   },
+   "pic": "enemies/puyo_crab_maze/puyo_airborne_closing.png",
+   "size": [
+    32,
+    8
+   ]
+  },
+  {
+   "def": "enemies/rio.json",
+   "name": "rio",
+   "extra": {},
+   "pic": "enemies/rio/rio_wings_level_claws_curled.png",
+   "size": [
+    31,
+    32
+   ]
+  },
+  {
+   "def": "enemies/ripper.json",
+   "name": "ripper",
+   "extra": {
+    "speed": 1
+   },
+   "pic": "enemies/ripper/ripper_flying_left_eye_dark.eye.png",
+   "size": [
+    24,
+    16
+   ]
+  },
+  {
+   "def": "enemies/sbug.json",
+   "name": "sbug",
+   "extra": {
+    "speed": 3,
+    "heading": 200,
+    "activation_distance": 48,
+    "look": "parlor_default"
+   },
+   "pic": "enemies/sbug_climb_default/sbug_facing_down_left_wings_down.png",
+   "size": [
+    8,
+    8
+   ]
+  },
+  {
+   "def": "enemies/sciser.json",
+   "name": "sciser",
+   "extra": {
+    "look": "crab_maze"
+   },
+   "pic": "enemies/sciser_crab_maze/sciser_upside_down_legs_mid.png",
+   "size": [
+    32,
+    32
+   ]
+  },
+  {
+   "def": "enemies/shaktool.json",
+   "name": "shaktool",
+   "extra": {},
+   "pic": "enemies/shaktool/shaktool_head_down_left.png",
+   "size": [
+    32,
+    32
+   ],
+   "note": "Not tried in a mod of yours yet."
+  },
+  {
+   "def": "enemies/shutter_destroyable.json",
+   "name": "shutter destroyable",
+   "extra": {
+    "trigger_amount": 16,
+    "speed": 0.5,
+    "rest_after_up": 0,
+    "always_active": true
+   },
+   "pic": "enemies/shutter/shutter_fully_grown.png",
+   "size": [
+    16,
+    64
+   ],
+   "note": "Not tried in a mod of yours yet."
+  },
+  {
+   "def": "enemies/shutter_growing.json",
+   "name": "shutter growing",
+   "extra": {
+    "waits_for_samus_within": 240,
+    "growth_speed": 0.875,
+    "always_active": true
+   },
+   "pic": "enemies/shutter/shutter_fully_grown.png",
+   "size": [
+    16,
+    64
+   ],
+   "note": "Not tried in a mod of yours yet."
+  },
+  {
+   "def": "enemies/shutter_shootable.json",
+   "name": "shutter shootable",
+   "extra": {
+    "trigger": "struck_once",
+    "speed": 0.5,
+    "travel": 64,
+    "rest_after_up": 0,
+    "always_active": true
+   },
+   "pic": "enemies/shutter/shutter_fully_grown.png",
+   "size": [
+    16,
+    64
+   ],
+   "note": "Not tried in a mod of yours yet."
+  },
+  {
+   "def": "enemies/sidehopper.json",
+   "name": "sidehopper",
+   "extra": {},
+   "pic": "enemies/sidehopper/sidehopper_legs_bent.png",
+   "size": [
+    40,
+    40
+   ]
+  },
+  {
+   "def": "enemies/sidehopper_large.json",
+   "name": "sidehopper large",
+   "extra": {},
+   "pic": "enemies/sidehopper_large/large_sidehopper_legs_bent.png",
+   "size": [
+    58,
+    58
+   ]
+  },
+  {
+   "def": "enemies/sidehopper_tourian.json",
+   "name": "sidehopper tourian",
+   "extra": {},
+   "pic": "enemies/sidehopper_tourian/large_sidehopper_legs_bent.png",
+   "size": [
+    58,
+    58
+   ]
+  },
+  {
+   "def": "enemies/skree.json",
+   "name": "skree",
+   "extra": {},
+   "pic": "enemies/skree/skree_wings_flared.png",
+   "size": [
+    32,
+    32
+   ]
+  },
+  {
+   "def": "enemies/skultera.json",
+   "name": "skultera",
+   "extra": {
+    "look": "west_ocean"
+   },
+   "pic": "enemies/skultera_red_fish/skultera_swimming_left_tail_straight.png",
+   "size": [
+    36,
+    32
+   ]
+  },
+  {
+   "def": "enemies/sova.json",
+   "name": "sova",
+   "extra": {},
+   "pic": "enemies/sova/spiny_crawler_upside_down_spines_turned12.png",
+   "size": [
+    32,
+    32
+   ]
+  },
+  {
+   "def": "enemies/spark.json",
+   "name": "spark",
+   "extra": {
+    "spell_updates": 0
+   },
+   "pic": "enemies/spark/spark_large_cross_scattering.png",
+   "size": [
+    24,
+    34
+   ],
+   "note": "Not tried in a mod of yours yet."
+  },
+  {
+   "def": "enemies/squeept.json",
+   "name": "squeept",
+   "extra": {},
+   "pic": "enemies/squeept/norfair_lava_jumper_claws_curled_down.png",
+   "size": [
+    32,
+    40
+   ],
+   "with": "enemies/squeept_flame.json",
+   "note": "Not tried in a mod of yours yet."
+  },
+  {
+   "def": "enemies/suspensor_platform.json",
+   "name": "suspensor platform",
+   "extra": {
+    "speed": 0,
+    "fastest_mark": 40
+   },
+   "pic": "enemies/suspensor_platform/platform_light_bright.png",
+   "size": [
+    32,
+    16
+   ]
+  },
+  {
+   "def": "enemies/tripper.json",
+   "name": "tripper",
+   "extra": {
+    "speed": 1
+   },
+   "pic": "enemies/tripper/tripper_hovering_facing_left_jet_long.png",
+   "size": [
+    38,
+    24
+   ]
+  },
+  {
+   "def": "enemies/viola.json",
+   "name": "viola",
+   "extra": {
+    "starts_on": "right"
+   },
+   "pic": "enemies/viola/viola_face_bright.png",
+   "size": [
+    16,
+    16
+   ]
+  },
+  {
+   "def": "enemies/walking_pirate_gold.json",
+   "name": "walking pirate gold",
+   "extra": {
+    "patrol_reach": 1
+   },
+   "pic": "enemies/walking_pirate_gold/walking_pirate_walking_left_far_leg_back.gold.png",
+   "size": [
+    62,
+    56
+   ]
+  },
+  {
+   "def": "enemies/walking_pirate_green.json",
+   "name": "walking pirate green",
+   "extra": {
+    "patrol_reach": 80,
+    "laser_speed": 2,
+    "flinches_from_shots": true
+   },
+   "pic": "enemies/walking_pirate_green/walking_pirate_walking_left_far_leg_back.png",
+   "size": [
+    62,
+    56
+   ]
+  },
+  {
+   "def": "enemies/walking_pirate_grey.json",
+   "name": "walking pirate grey",
+   "extra": {
+    "patrol_reach": 16,
+    "laser_speed": 2,
+    "flinches_from_shots": true
+   },
+   "pic": "enemies/walking_pirate_grey/walking_pirate_walking_left_far_leg_back.png",
+   "size": [
+    62,
+    56
+   ],
+   "note": "Not tried in a mod of yours yet."
+  },
+  {
+   "def": "enemies/walking_pirate_magenta.json",
+   "name": "walking pirate magenta",
+   "extra": {
+    "patrol_reach": 8,
+    "laser_speed": 2,
+    "flinches_from_shots": true
+   },
+   "pic": "enemies/walking_pirate_magenta/walking_pirate_walking_left_far_leg_back.png",
+   "size": [
+    62,
+    56
+   ]
+  },
+  {
+   "def": "enemies/walking_pirate_red.json",
+   "name": "walking pirate red",
+   "extra": {
+    "patrol_reach": 0,
+    "laser_speed": 2,
+    "flinches_from_shots": true
+   },
+   "pic": "enemies/walking_pirate_red/walking_pirate_walking_left_far_leg_back.png",
+   "size": [
+    62,
+    56
+   ]
+  },
+  {
+   "def": "enemies/walking_pirate_silver.json",
+   "name": "walking pirate silver",
+   "extra": {
+    "patrol_reach": 16
+   },
+   "pic": "enemies/walking_pirate_silver/walking_pirate_walking_left_far_leg_back.png",
+   "size": [
+    62,
+    56
+   ]
+  },
+  {
+   "def": "enemies/wall_pirate_gold.json",
+   "name": "wall pirate gold",
+   "extra": {
+    "jump_span": 160
+   },
+   "pic": "enemies/wall_pirate_gold/wall_pirate_on_left_wall_claws_spread.gold.png",
+   "size": [
+    42,
+    72
+   ]
+  },
+  {
+   "def": "enemies/wall_pirate_grey.json",
+   "name": "wall pirate grey",
+   "extra": {
+    "wall": "right",
+    "jump_span": 32
+   },
+   "pic": "enemies/wall_pirate_grey/wall_pirate_on_left_wall_claws_spread.png",
+   "size": [
+    42,
+    72
+   ],
+   "note": "Not tried in a mod of yours yet."
+  },
+  {
+   "def": "enemies/wall_pirate_magenta.json",
+   "name": "wall pirate magenta",
+   "extra": {
+    "jump_span": 416
+   },
+   "pic": "enemies/wall_pirate_magenta/wall_pirate_on_left_wall_claws_spread.png",
+   "size": [
+    42,
+    72
+   ]
+  },
+  {
+   "def": "enemies/wall_pirate_silver.json",
+   "name": "wall pirate silver",
+   "extra": {
+    "jump_span": 160
+   },
+   "pic": "enemies/wall_pirate_silver/wall_pirate_on_left_wall_claws_spread.png",
+   "size": [
+    42,
+    72
+   ]
+  },
+  {
+   "def": "enemies/waver.json",
+   "name": "waver",
+   "extra": {
+    "look": "gauntlet_entrance"
+   },
+   "pic": "enemies/waver_bubble_mountain/waver_level_facing_left.png",
+   "size": [
+    40,
+    24
+   ]
+  },
+  {
+   "def": "enemies/work_robot.json",
+   "name": "work robot",
+   "extra": {
+    "always_active": true
+   },
+   "pic": "enemies/work_robot/work_robot_walking_left_far_foot_lean_forward.png",
+   "size": [
+    34,
+    64
+   ],
+   "note": "Not tried in a mod of yours yet."
+  },
+  {
+   "def": "enemies/work_robot_unpowered.json",
+   "name": "work robot unpowered",
+   "extra": {
+    "powered": false,
+    "always_active": true,
+    "look": "basement_default"
+   },
+   "pic": "enemies/work_robot_unpowered_basement_default/work_robot_unpowered_tilted_left.png",
+   "size": [
+    32,
+    48
+   ],
+   "note": "Not tried in a mod of yours yet."
+  },
+  {
+   "def": "enemies/yapping_maw.json",
+   "name": "yapping maw",
+   "extra": {},
+   "pic": "enemies/yapping_maw/yapping_maw_facing_down_left_jaws_wide.png",
+   "size": [
+    42,
+    42
+   ]
+  },
+  {
+   "def": "enemies/yard.json",
+   "name": "yard",
+   "extra": {
+    "clockwise": false
+   },
+   "pic": "enemies/yard/yard_crawling_upside_down_facing_left_legs_spread.png",
+   "size": [
+    36,
+    36
+   ]
+  },
+  {
+   "def": "enemies/zeb.json",
+   "name": "zeb",
+   "extra": {
+    "always_active": true
+   },
+   "pic": "enemies/zeb/zeb_facing_left_wings_down.png",
+   "size": [
+    16,
+    16
+   ]
+  },
+  {
+   "def": "enemies/zebbo.json",
+   "name": "zebbo",
+   "extra": {
+    "always_active": true
+   },
+   "pic": "enemies/zebbo/zebbo_darting_facing_left_wings_down.png",
+   "size": [
+    16,
+    16
+   ]
+  },
+  {
+   "def": "enemies/zeela.json",
+   "name": "zeela",
+   "extra": {},
+   "pic": "enemies/zeela/spiny_crawler_upside_down_spines_turned0.png",
+   "size": [
+    32,
+    32
+   ]
+  },
+  {
+   "def": "enemies/zero.json",
+   "name": "zero",
+   "extra": {
+    "crawl_speed": 0.25
+   },
+   "pic": "enemies/zero/zero_upside_down_contracted.png",
+   "size": [
+    36,
+    36
+   ]
+  },
+  {
+   "def": "enemies/zoa.json",
+   "name": "zoa",
+   "extra": {
+    "respawns_when_killed": true
+   },
+   "pic": "enemies/zoa/zoa_darting_facing_left_tail_kicking.png",
+   "size": [
+    16,
+    16
+   ]
+  },
+  {
+   "def": "enemies/zoomer.json",
+   "name": "zoomer",
+   "extra": {
+    "crawl_speed": 0.75
+   },
+   "pic": "enemies/zoomer/spiny_crawler_upside_down_spines_turned0.png",
+   "size": [
+    32,
+    32
+   ]
+  },
+  {
+   "def": "items/bombs.json",
+   "name": "bombs",
+   "extra": {
+    "in_ball": true
+   },
+   "pic": "items/brinstar_and_crocomire/bombs_alternate.png",
+   "size": [
+    16,
+    16
+   ],
+   "note": "Not tried in a mod of yours yet."
+  },
+  {
+   "def": "items/charge_beam.json",
+   "name": "charge beam",
+   "extra": {
+    "in_ball": true
+   },
+   "pic": "items/brinstar_and_crocomire/charge_beam_alternate.png",
+   "size": [
+    16,
+    16
+   ]
+  },
+  {
+   "def": "items/energy_tank.json",
+   "name": "energy tank",
+   "extra": {},
+   "pic": "items/brinstar_and_crocomire/energy_tank_bright.png",
+   "size": [
+    16,
+    16
+   ]
+  },
+  {
+   "def": "items/grapple_beam.json",
+   "name": "grapple beam",
+   "extra": {
+    "in_ball": true
+   },
+   "pic": "items/brinstar_and_crocomire/grapple_beam_alternate.png",
+   "size": [
+    16,
+    16
+   ]
+  },
+  {
+   "def": "items/gravity_suit.json",
+   "name": "gravity suit",
+   "extra": {
+    "in_ball": true
+   },
+   "pic": "items/brinstar_and_crocomire/gravity_suit_alternate.png",
+   "size": [
+    16,
+    16
+   ],
+   "note": "Not tried in a mod of yours yet."
+  },
+  {
+   "def": "items/hi_jump_boots.json",
+   "name": "hi jump boots",
+   "extra": {
+    "in_ball": true
+   },
+   "pic": "items/hi_jump_boots_alternate.png",
+   "size": [
+    16,
+    16
+   ]
+  },
+  {
+   "def": "items/ice_beam.json",
+   "name": "ice beam",
+   "extra": {
+    "in_ball": true
+   },
+   "pic": "items/brinstar/ice_beam_alternate.png",
+   "size": [
+    16,
+    16
+   ]
+  },
+  {
+   "def": "items/missile_tank.json",
+   "name": "missile tank",
+   "extra": {},
+   "pic": "items/brinstar_and_crocomire/missile_tank_bright.png",
+   "size": [
+    16,
+    16
+   ]
+  },
+  {
+   "def": "items/morph_ball.json",
+   "name": "morph ball",
+   "extra": {},
+   "pic": "items/morph_ball_alternate.png",
+   "size": [
+    16,
+    16
+   ]
+  },
+  {
+   "def": "items/plasma_beam.json",
+   "name": "plasma beam",
+   "extra": {
+    "in_ball": true
+   },
+   "pic": "items/brinstar/plasma_beam_alternate.png",
+   "size": [
+    16,
+    16
+   ]
+  },
+  {
+   "def": "items/power_bomb_tank.json",
+   "name": "power bomb tank",
+   "extra": {},
+   "pic": "items/brinstar_and_crocomire/power_bomb_tank_bright.png",
+   "size": [
+    16,
+    16
+   ]
+  },
+  {
+   "def": "items/reserve_tank.json",
+   "name": "reserve tank",
+   "extra": {
+    "in_ball": true
+   },
+   "pic": "items/brinstar_and_crocomire/reserve_tank_alternate.png",
+   "size": [
+    16,
+    16
+   ]
+  },
+  {
+   "def": "items/screw_attack.json",
+   "name": "screw attack",
+   "extra": {
+    "in_ball": true
+   },
+   "pic": "items/brinstar_and_crocomire/screw_attack_alternate.png",
+   "size": [
+    16,
+    16
+   ]
+  },
+  {
+   "def": "items/space_jump.json",
+   "name": "space jump",
+   "extra": {
+    "in_ball": true
+   },
+   "pic": "items/brinstar_and_crocomire/space_jump_alternate.png",
+   "size": [
+    16,
+    16
+   ]
+  },
+  {
+   "def": "items/spazer_beam.json",
+   "name": "spazer beam",
+   "extra": {
+    "in_ball": true
+   },
+   "pic": "items/brinstar_and_crocomire/spazer_beam_alternate.png",
+   "size": [
+    16,
+    16
+   ]
+  },
+  {
+   "def": "items/speed_booster.json",
+   "name": "speed booster",
+   "extra": {
+    "in_ball": true
+   },
+   "pic": "items/brinstar_and_crocomire/speed_booster_alternate.png",
+   "size": [
+    16,
+    16
+   ],
+   "note": "Not tried in a mod of yours yet."
+  },
+  {
+   "def": "items/spring_ball.json",
+   "name": "spring ball",
+   "extra": {
+    "in_ball": true
+   },
+   "pic": "items/brinstar_and_crocomire/spring_ball_alternate.png",
+   "size": [
+    16,
+    16
+   ]
+  },
+  {
+   "def": "items/super_missile_tank.json",
+   "name": "super missile tank",
+   "extra": {},
+   "pic": "items/brinstar_and_crocomire/super_missile_tank_bright.png",
+   "size": [
+    16,
+    16
+   ]
+  },
+  {
+   "def": "items/varia_suit.json",
+   "name": "varia suit",
+   "extra": {
+    "in_ball": true
+   },
+   "pic": "items/brinstar_and_crocomire/varia_suit_alternate.png",
+   "size": [
+    16,
+    16
+   ]
+  },
+  {
+   "def": "items/wave_beam.json",
+   "name": "wave beam",
+   "extra": {
+    "in_ball": true
+   },
+   "pic": "items/brinstar/wave_beam_alternate.png",
+   "size": [
+    16,
+    16
+   ]
+  },
+  {
+   "def": "items/xray_scope.json",
+   "name": "xray scope",
+   "extra": {
+    "in_ball": true
+   },
+   "pic": "items/brinstar/xray_scope_primary.png",
+   "size": [
+    16,
+    16
+   ]
+  }
+ ]
+}
