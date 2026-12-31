@@ -1,8 +1,10 @@
-# Super Metroid Rebirth: Room Editor
+# Super Metroid Rebirth: Metroid Command Center
 
-A room editor for Antonio's private Super Metroid Rebirth mod. You build rooms from the blocks, backgrounds, doors and pieces of Super Metroid, Zero Mission and Fusion, put in Samus, enemies, items, doors and lifts, and the editor turns the project into a mod that the Rebirth game loads.
+Metroid Command Center (it was called Room Editor before) is the room editor for Antonio's private Super Metroid Rebirth mod. You build rooms from the blocks, backgrounds, doors and pieces of Super Metroid, Zero Mission and Fusion, put in Samus, enemies, items, doors and lifts, and the editor turns the project into a mod that the Rebirth game loads.
 
 Everything here is private and for home use. The games and their art belong to Nintendo. The ROMs, the pulled art (`pulled/`) and the built mods stay on the PC and never go on GitHub.
+
+> **What is new in Metroid Command Center** (the new window, Find, the map of your rooms, Open in Photoshop or Aseprite, the Problems drawer): see also [editor/README.md](editor/README.md).
 
 > **About the pictures in this README:** they show the real editor, but the rooms are drawn with plain stand-in blocks, because the game art only lives on Antonio's PC. On the PC the same screens show the real game art.
 
@@ -46,7 +48,7 @@ Folders the editor uses, all under `R:\GameDev\SuperMetroidRebirth`:
 
 ## 2. Start the editor
 
-1. Double-click `editor\Room Editor.bat`.
+1. Double-click `editor\Metroid Command Center.bat` (`Room Editor.bat` does the same).
 2. A small black window opens (the editor's server), and then the editor opens in its own Edge window. If Edge is missing, it opens in your normal browser at `http://127.0.0.1:8778`.
 3. Leave the black window open while you work. Closing it stops the editor.
 
@@ -73,34 +75,36 @@ The editor saves by itself after every change. It also keeps an older copy of th
 
 ## 3. The window
 
-![The editor window, with five parts numbered](docs/pictures/01_overview.png)
+![The editor window, with six parts numbered](docs/pictures/01_overview.png)
 
-1. **Toolbar:** the project list, the tools (Stamp, Erase, Pick up, Block type, Select), Undo and Redo, view options, Zoom, and Check room, Make mod and Play.
-2. **Left side:** six tabs: Room blocks, Loose pieces, Background, Doors, Templates and Menus. This is where you pick what to put in the room.
-3. **The room:** the room you are building. The thin orange lines mark the screens (16 x 16 blocks each).
-4. **Right side:** your rooms, this room's size and music, what is selected, the loose pieces in the room, and the things to put in it (Samus start, launcher, door, lift, enemies, items).
-5. **Status bar:** the room's size, the block under the mouse, what the tool in your hand does, and "Saved".
+1. **Menu row and top bar:** File, Edit, View, Room, Tools and Help (every command with its key; Help also opens the GitHub page). Below them Undo, Redo, the Project list, New project, the Room list (jumps to any of your rooms), the **Find** box (Ctrl+K), and on the right **Play test** (F5), **Make mod** and **Save** (Ctrl+S).
+2. **Left side:** the **World map** of your rooms (click one to open it, **Pop out** or M for the big map), **My rooms** with New room, Delete room and Duplicate room, and **Room contents**: the doors, enemies, items, pictures and the rest in the open room, each with a count. Click one to select it.
+3. **The room:** the tools in a row above it (Select V, Stamp B, Erase E or X, Pick up C, Block type K, Door D, Enemy N) and the **Show** options. The thin orange lines mark the screens (16 x 16 blocks each). The line under the room shows the room's size, the block under the mouse, its screen, what the tool does, the zoom and "Saved".
+4. **Right side:** the **Inspector** (what is selected: its place, for an enemy its health, touch damage and drops, its colors, Open in Photoshop or Aseprite; and **This room**: name, size, shift, music). Below it **Pieces & enemies**: the tabs Room blocks, Loose pieces, Background, Doors, Templates, Menus and Enemies & items, with a **Filter** box. This is where you pick what to put in the room.
+5. **Bottom drawer:** **Problems** (the same check Make mod does, after every save, each with **Go to**), **Changes** (what changed in each room since the project was opened), **Log**, and **Check room**. **Hide** folds it away.
+6. **Status bar:** the project, the git branch, when it was last saved and how many pictures are loaded.
 
-View options in the toolbar:
+Show options above the room:
 
+- **Pictures, Doors, Enemies:** hide loose pieces, doors and lifts, or enemies and items, to see what is under them. Hidden things cannot be clicked either.
+- **Grid:** shows the block grid.
 - **Block types:** shows what each block does (solid, breakable, slope) instead of only how it looks.
 - **Replace:** on by default. A piece you put down on another one takes its place. Off, they pile up.
-- **Grid:** shows the block grid.
 - **Zoom:** half to 8 times. Ctrl + mouse wheel and Ctrl + plus or minus also zoom, around the spot under the mouse. Ctrl + 0 goes back to 2 times. Only the room zooms; the menus keep their size.
 
 ## 4. Projects and rooms
 
 **Start a project**
 
-1. Click **New project** in the toolbar.
+1. Click **New project** in the top bar.
 2. Type a name and press OK. Letters and numbers work best.
-3. Switch between projects with the list next to "Room editor".
+3. Switch between projects with the **Project** list in the top bar.
 
-**Add and set up rooms** (right side, under My rooms)
+**Add and set up rooms** (left side, under My rooms)
 
 1. **New room** adds an empty room.
 2. Click a room in the list to open it.
-3. Under This room, type its name.
+3. On the right, open **This room** in the Inspector and type its name.
 4. Set its size in screens across and down (1 to 8 each), then click **Set**. The game takes 50 screens at most in one room.
 5. **Shift** with the arrows moves everything in the room one block in that direction.
 6. Pick its **Music**.
@@ -109,11 +113,11 @@ View options in the toolbar:
 
 ## 5. Room blocks: build the walls and floors
 
-![The Room blocks tab with a part of a Zero Mission room picked](docs/pictures/02_room_blocks.png)
+![The Room blocks tab with a part picked, the room you pick from under it](docs/pictures/02_room_blocks.png)
 
 **Copy blocks from a game room**
 
-1. Open the **Room blocks** tab on the left.
+1. Open the **Room blocks** tab on the right, under Pieces & enemies.
 2. Pick a game (Zero Mission, Fusion, Super Metroid, or My own) and an area.
 3. Click a room in the small pictures. It opens big below them.
 4. Drag over the part you want in the big picture. An orange box shows what you took.
@@ -122,7 +126,7 @@ View options in the toolbar:
 
 Each block keeps what it does in the game: solid, slope, breakable and so on.
 
-**Copy a whole room:** pick a room on the left and click **Copy whole room**. It asks first, then replaces the blocks of your open room with a full copy of that room, with its background. Doors and enemies are not part of it, so you put your own.
+**Copy a whole room:** pick a game room in Room blocks and click **Copy whole room**. It asks first, then replaces the blocks of your open room with a full copy of that room, with its background. Doors and enemies are not part of it, so you put your own.
 
 **Make it a loose piece:** after dragging over a part, this button makes it a picture you can turn, resize and lay over other blocks (see [Loose pieces](#7-loose-pieces)). Use it when you want art on top of other blocks, because a spot in the grid holds only one block.
 
@@ -177,7 +181,7 @@ Loose pieces are pictures that sit freely in the room: plants, rocks, pipes, cav
 
 Pieces cut from room blocks snap to the block grid when you move or turn them (hold Alt to move them freely). Other pieces snap only while you hold Shift.
 
-All the loose pieces of the open room are listed on the right under "Loose pieces in this room". Click one there to select it.
+All the loose pieces of the open room are listed on the left under Room contents, Pictures. Click one there to select it.
 
 ## 8. Background
 
@@ -187,10 +191,10 @@ The background shows through the open parts of the room.
 
 1. Open the **Background** tab.
 2. Click a background to put it behind the whole room.
-3. **No background** takes it away. **Same as the room on the left tab** uses the background the game itself has in the room that is open under Room blocks.
+3. **No background** takes it away. **Same as the room in Room blocks** uses the background the game itself has in the room that is open under Room blocks.
 4. **Moves slower than the room** makes it scroll slower, like a far background in the game.
 5. **Hangs at the bottom (sky)** is for sky pictures that hang from the bottom of the room.
-6. Its colors are on the right under Selected, the same as for pieces.
+6. Its colors are in the Inspector on the right, the same as for pieces.
 
 **Free move:** turn it on, click a background, then click in the room. The background is then a picture of its own behind everything else, at the spot you clicked, and you can drag it anywhere, also through blocks. Its empty black border is cut off.
 
@@ -218,7 +222,7 @@ In the game the hatch is always the game's own in that color. The look you pick 
 
 ![A lift selected in Room 4, with Goes up and Leads to on the right](docs/pictures/08_lift.png)
 
-Everything here is under **Put in the room** on the right. Click it, then click in your room.
+Everything here is in the **Enemies & items** tab on the right (N, or Enemy above the room). Click it, then click in your room. A selected enemy shows its health, touch damage and drops from the game's own file.
 
 - **Samus start:** where a new game begins. Keep exactly one in the whole project. Saved games also begin at the start as it is now.
 - **Ball launcher:** the Zero Mission launcher. Select it to set its speed with the slider (3 to 15, 7 to begin with).
@@ -241,7 +245,7 @@ A template is a part of a room saved with everything in it: blocks, loose pieces
 
 ## 12. Menus: the Status, Map and Title screens
 
-![The Menus tab with your own picture on the Status screen, Darker at 40 and the two new boxes ticked](docs/pictures/10_menus.png)
+![The Menus tab with the Status screen and its parts (stand-in pictures)](docs/pictures/10_menus.png)
 
 The Menus tab shows the game's pause screens and title screen as the game draws them in a wide window, and lets you put your own pictures in them.
 
@@ -296,7 +300,7 @@ To check the Status screen of a project, and to bring a lost Menus setting back,
 
 1. **Check room** looks for doors that lead nowhere, gaps too high to jump, hidden pieces and more, and lists them. "Nothing looks wrong" means it found nothing.
 2. **Make mod** builds the mod in `mods\room-editor-<project>\` and a zip next to it. Errors stop it and say what to fix in plain words, for example "Place a Samus start in one room" or a door that must lead to a door on the other side. Warnings only tell you something.
-3. **Play** saves, builds the mod and starts the game with it. In the game choose a new game, then your project's name. Saved games of the project are pointed to the Samus start as it is now; the old save file is kept in `game_saves_backup\`.
+3. **Play test** (F5) saves, builds the mod and starts the game with it. In the game choose a new game, then your project's name. Saved games of the project are pointed to the Samus start as it is now; the old save file is kept in `game_saves_backup\`.
 
 To play a mod later without the editor: in the game, MODS > IMPORT, then pick the zip.
 
@@ -307,7 +311,13 @@ The editor also draws every room of the project to `editor\projects\pictures\` a
 | Key | What it does |
 |---|---|
 | B | Stamp |
-| E | Erase |
+| E or X | Erase |
+| D / N | the Doors tab / the Enemies & items tab |
+| M | the map of your rooms |
+| Ctrl+K | Find |
+| Ctrl+S | Save |
+| F5 | Play test |
+| ? | the list of keys |
 | C | Pick up |
 | K | Block type |
 | V | Select |
@@ -354,7 +364,7 @@ py -3.12 menus_check.py three_games --file projects\older\three_games_1229_0250.
 
 **menus_restore.py** brings only the Menus tab setting back from an older copy of a project. Rooms and everything else stay as they are now.
 
-1. Close the Room Editor first. An open editor page would save over the restored file.
+1. Close Metroid Command Center first. An open editor page would save over the restored file.
 2. Run it with the project and the older copy:
 
 ```powershell
