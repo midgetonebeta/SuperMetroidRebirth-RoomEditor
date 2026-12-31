@@ -74,7 +74,7 @@ def eyes(n):
         except Exception as e: log('look',n,repr(e))
     if n in _t: _t[n].cancel()
     _t[n]=threading.Timer(1.5,go); _t[n].daemon=True; _t[n].start()
-MY=PUL+'custom/'; KINDS={'backgrounds':'backgrounds','doors':'doors','art':'rooms/art','blocks':'rooms/blocks','menus':'menus'}       # pictures Antonio brings in: pulled/custom
+MY=PUL+'custom/'; KINDS={'backgrounds':'backgrounds','doors':'doors','art':'rooms/art','blocks':'rooms/blocks','menus':'menus','beams':'beams'}       # pictures Antonio brings in: pulled/custom
 def mine(k): d=MY+KINDS[k]; return sorted(f[:-4] for f in os.listdir(d) if f.endswith('.png')) if os.path.isdir(d) else []
 def drop(k,n):
     """takes an own picture off the list; the file is kept in pulled/custom/deleted"""
@@ -198,6 +198,27 @@ def own_stats(p,w,W):
         ch={k:v for k,v in ch.items() if k in ESTATS and isinstance(v,(int,float))}
         if q not in known or not q.startswith(('enemies/','bosses/')) or not ch: continue
         d=json.load(open(ROOT+'game/assets/'+q,encoding='utf8')); d.update(ch); w(q,d)
+COMPANION=re.compile(r'\.(regions|emission|front|glow|eye|gold)\.png$')
+def beam_pictures():
+    """the pictures of Samus's shots, by the folder of the beam: {folder: [[picture name, size]]}"""
+    o={}
+    for n,e in pictures().items():
+        if n.startswith('samus/shots/') and n.endswith('.png') and not COMPANION.search(n): o.setdefault(n.split('/')[2],[]).append([n,e['size']])
+    return {k:sorted(v) for k,v in sorted(o.items())}
+def own_beams(p,O,W):
+    """an own picture for a shot goes into the mod at the game's name, the size of the game's picture, its middle on the middle"""
+    P=pictures()
+    for name,a in (p.get('beams') or {}).items():
+        if not name.startswith('samus/shots/') or name not in P or not isinstance(a,str): continue
+        try: im=Image.open(look.asset_file(a)).convert('RGBA')
+        except (OSError,ValueError): W.append(f'The picture for the shot {name.split("/")[-1]} is missing, the game\'s own is kept.'); continue
+        if im.getbbox(): im=im.crop(im.getbbox())
+        gw,gh=P[name]['size']
+        if im.width>gw or im.height>gh:
+            z=min(gw/im.width,gh/im.height); im=im.resize((max(1,round(im.width*z)),max(1,round(im.height*z))),Image.NEAREST)
+            W.append(f'Shot picture {name.split("/")[-1]}: yours is bigger than the game\'s {gw} x {gh}, so the mod has it smaller.')
+        c=Image.new('RGBA',(gw,gh)); c.paste(im,((gw-im.width)//2,(gh-im.height)//2),im)
+        os.makedirs(os.path.dirname(O+name),exist_ok=True); c.save(O+name)
 _st={}
 def stats(q):
     """what the game's own file of an enemy or item says: health, contact damage, what it drops, and every plain value as words for the search"""
@@ -439,6 +460,7 @@ def build(name,p):
         os.makedirs(O+'code',exist_ok=True); shutil.copy(L+'code/zm_launcher.luau',O+'code/'); base=json.load(open(L+'objects/zm_launcher.json'))
         for v in speeds: base['numbers']['speed']=v; w(f'objects/ed_launcher_{str(v).replace(".","_")}.json',base)
     own_stats(p,w,W)
+    own_beams(p,O,W)
     screens.build(p,O,w)
     W+=[b for b in look.look(name,p)[1] if b not in W and 'leads nowhere' not in b]
     title=re.sub(r'[^A-Za-z0-9 ]','',p.get('title') or name)[:24] or 'My rooms'
@@ -483,6 +505,7 @@ class H(http.server.BaseHTTPRequestHandler):
             if p=='/screens': return s.out({**screens.info(),'mine':mine('menus')})
             if p=='/assets': return s.out(assets())
             if p=='/others': return s.out(others())
+            if p=='/beam_pictures': return s.out(beam_pictures())
             if p=='/weapons': return s.out({'rows':weapons(),'enemy':ESTATS})
             if p.startswith('/asset/') and p.endswith('.png'): return s.out(open(look.asset_file(p[7:-4]),'rb').read(),'image/png',cache=not p.startswith('/asset/custom/'))
             m=re.match(r'^/report/([a-z0-9_]{1,40})$',p)
