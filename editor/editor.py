@@ -166,6 +166,38 @@ def shows(p):
     """how much of a picture is not see-through: its box"""
     b=Image.open(io.BytesIO(thing_png(p))).getbbox()
     return (b[2]-b[0])*(b[3]-b[1]) if b else 0
+WEAPONS={'beam':'Beam','missile':'Missile','super_missile':'Super missile','bomb':'Bomb','power_bomb':'Power bomb'}
+WFIELDS={'damage':'Damage','speed':'Speed','cooldown':'Wait between shots (60 = 1 second)','max_live':'Most shots on screen','charged_damage_times':'Charged shot: times the damage','charge_updates':'Charge time (60 = 1 second)'}
+ESTATS={'health':'Health','contact_damage':'Touch damage'}
+def weapons():
+    """the numbers of Samus's weapons that the editor can change: [file, place in the file, name, the game's value]"""
+    o=[]
+    for f,t in WEAPONS.items():
+        d=json.load(open(f'{ROOT}game/assets/samus/weapons/{f}.json',encoding='utf8'))
+        for k,n in WFIELDS.items():
+            if isinstance(d.get(k),(int,float)) and not isinstance(d[k],bool): o.append([f,k,t+': '+n,d[k]])
+        for v,vd in d.get('variants',{}).items():
+            for k in('damage','cooldown'):
+                if isinstance(vd.get(k),(int,float)): o.append([f,f'variants.{v}.{k}',t+' '+v.replace('_',' + ')+': '+WFIELDS[k],vd[k]])
+    return o
+def set_in(d,path,v):
+    *a,b=path.split('.')
+    for k in a: d=d[k]
+    d[b]=v
+def own_stats(p,w,W):
+    """the numbers changed in the editor go into the mod as the game's files with those numbers"""
+    ok={(f,k) for f,k,_,_ in weapons()}
+    for f,ch in (p.get('weapons') or {}).items():
+        ch={k:v for k,v in ch.items() if (f,k) in ok and isinstance(v,(int,float))}
+        if not ch: continue
+        d=json.load(open(f'{ROOT}game/assets/samus/weapons/{f}.json',encoding='utf8'))
+        for k,v in ch.items(): set_in(d,k,v)
+        w(f'samus/weapons/{f}.json',d)
+    known={c['def'] for c in catalog()}
+    for q,ch in (p.get('stats') or {}).items():
+        ch={k:v for k,v in ch.items() if k in ESTATS and isinstance(v,(int,float))}
+        if q not in known or not q.startswith(('enemies/','bosses/')) or not ch: continue
+        d=json.load(open(ROOT+'game/assets/'+q,encoding='utf8')); d.update(ch); w(q,d)
 _st={}
 def stats(q):
     """what the game's own file of an enemy or item says: health, contact damage, what it drops, and every plain value as words for the search"""
@@ -247,6 +279,13 @@ def check(p):
     for r in R.values():
         for t in r['things']:
             if t['type']=='thing' and str(t.get('def','')).startswith('bosses/'): W.append(f'{r["name"]}: {t["def"][7:-5].replace("_"," ")} is a boss fight made for its own room. It is not tried in rooms of yours yet.')
+    for f,ch in (p.get('weapons') or {}).items():
+        for k,v in ch.items():
+            if not isinstance(v,(int,float)) or v<0 or ('cooldown' in k or k=='max_live') and v!=int(v): E.append(f'{WEAPONS.get(f,f)}: {k.split(".")[-1].replace("_"," ")} must be a whole number of 0 or more, not {v}.')
+            elif k.endswith('max_live') and v<1: E.append(f'{WEAPONS.get(f,f)}: most shots on screen must be 1 or more.')
+    for q,ch in (p.get('stats') or {}).items():
+        for k,v in ch.items():
+            if not isinstance(v,(int,float)) or v<0 or v!=int(v) or k=='health' and v<1: E.append(f'{q.split("/")[-1][:-5].replace("_"," ")}: {ESTATS.get(k,k).lower()} must be a whole number{" of 1 or more" if k=="health" else " of 0 or more"}, not {v}.')
     ids=[t['id'] for r in R.values() for t in r['things'] if t.get('id')]
     for d in sorted({n for n in ids if ids.count(n)>1}): E.append('Two things share the name '+d+' ('+', '.join(f'{r["name"]}: {t["type"]}' for r in R.values() for t in r['things'] if t.get('id')==d)+'). Delete one and place it again.')
     return E,W
@@ -399,6 +438,7 @@ def build(name,p):
         for n in glob.glob(L+'objects/zm_launcher/*.png'): os.makedirs(O+'objects/zm_launcher',exist_ok=True); shutil.copy(n,O+'objects/zm_launcher/')
         os.makedirs(O+'code',exist_ok=True); shutil.copy(L+'code/zm_launcher.luau',O+'code/'); base=json.load(open(L+'objects/zm_launcher.json'))
         for v in speeds: base['numbers']['speed']=v; w(f'objects/ed_launcher_{str(v).replace(".","_")}.json',base)
+    own_stats(p,w,W)
     screens.build(p,O,w)
     W+=[b for b in look.look(name,p)[1] if b not in W and 'leads nowhere' not in b]
     title=re.sub(r'[^A-Za-z0-9 ]','',p.get('title') or name)[:24] or 'My rooms'
@@ -443,6 +483,7 @@ class H(http.server.BaseHTTPRequestHandler):
             if p=='/screens': return s.out({**screens.info(),'mine':mine('menus')})
             if p=='/assets': return s.out(assets())
             if p=='/others': return s.out(others())
+            if p=='/weapons': return s.out({'rows':weapons(),'enemy':ESTATS})
             if p.startswith('/asset/') and p.endswith('.png'): return s.out(open(look.asset_file(p[7:-4]),'rb').read(),'image/png',cache=not p.startswith('/asset/custom/'))
             m=re.match(r'^/report/([a-z0-9_]{1,40})$',p)
             if m and load(m[1]): t,b=look.look(m[1]); return s.out({'wrong':b,'text':t})
